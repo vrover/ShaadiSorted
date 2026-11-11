@@ -1,0 +1,2 @@
+# ShaadiSorted
+Wedding planning app
