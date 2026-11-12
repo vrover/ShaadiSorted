@@ -1,0 +1,6 @@
+.panel { padding: clamp(1.5rem, 5vw, 3.5rem); border: 1px solid var(--line); border-radius: 1.5rem; background: var(--surface); }
+.description { max-width: 42rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.75; }
+.notice { display: flex; align-items: flex-start; gap: 1rem; padding: 1.5rem; margin: 2rem 0; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); }
+.notice strong { display: block; font-size: .95rem; font-weight: 600; }
+.notice p { max-width: 36rem; margin: .35rem 0 0; font-size: .9rem; color: var(--muted); }
+.symbol { color: var(--accent); font-size: 1.5rem; line-height: 1.2; }

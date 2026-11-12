@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --paper: #faf7f2;
+  --surface: #fffdf9;
+  --ink: #2b2529;
+  --muted: #6b6065;
+  --accent: #56354a;
+  --accent-hover: #44263a;
+  --gold: #aa8554;
+  --gold-ink: #78582c;
+  --line: #e6ddd4;
+  --well: #f2ebe3;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-jakarta), Arial, Helvetica, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, p { overflow-wrap: anywhere; }
+h1 { margin: .75rem 0 1rem; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; letter-spacing: -.035em; }
+a { color: var(--accent); }
+button, input { font: inherit; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.eyebrow { color: var(--accent); font-size: .65rem; font-weight: 650; text-transform: uppercase; letter-spacing: .18em; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 1.25rem; min-height: 3rem; padding: .75rem 1.35rem; border: 1px solid var(--accent); border-radius: .5rem; background: var(--accent); color: #fffdf9; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--accent-hover); }
+.text-link { display: inline-flex; gap: .75rem; align-items: center; min-height: 2.75rem; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.text-link:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.workspace { max-width: 66rem; margin: 2rem auto; padding: 0 2rem 3rem; }
+.section-label { margin: 0 0 1rem; color: var(--muted); font-size: .8rem; }
+.skip-link { position: absolute; top: -6rem; left: 1rem; z-index: 100; padding: .75rem 1rem; border: 1px solid var(--accent); background: var(--surface); }
+.skip-link:focus { top: 1rem; }
+@media (max-width: 40rem) { .workspace { margin: 1rem auto; padding: 0 1.25rem 2rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

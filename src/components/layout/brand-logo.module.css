@@ -1,0 +1,13 @@
+.lockup { display: inline-flex; align-items: center; gap: .55rem; color: var(--accent); white-space: nowrap; }
+.emblem { display: block; flex-shrink: 0; width: auto; height: 2.8rem; }
+.wordmark { font: 600 1.65rem/1 var(--font-display); letter-spacing: -.025em; }
+.wordmark > span { color: var(--gold); font-weight: 400; }
+@media (max-width: 40rem) {
+  .lockup { gap: .4rem; }
+  .emblem { height: 2.4rem; }
+  .wordmark { font-size: 1.35rem; }
+}
+@media (max-width: 22rem) {
+  .wordmark { display: none; }
+  .emblem { height: 2.6rem; }
+}
