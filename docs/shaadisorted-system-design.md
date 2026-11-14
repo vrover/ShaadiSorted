@@ -254,6 +254,8 @@ Use same-origin JSON requests and explicit Origin validation for cookie-authenti
 
 There is no global first-admin bootstrap. A registered user may create their own wedding but cannot enter an existing one without membership. Create the wedding, admin membership, default General album, and initial gallery-link record in one database transaction. Use a client request ID so a repeated create request does not accidentally create duplicate weddings.
 
+Approved on 13 November 2026: that transaction also inserts a minimal creator-scoped `weddingCreations` record with the request UUID, canonical fingerprint and wedding ID. Retain it indefinitely, including after hard deletion; there is no TTL or stored wedding-content/response snapshot. Replay verifies current account, membership and lifecycle. A removed resource stays unavailable instead of being recreated. Gallery access remains disabled; the initial token is hashed and authenticated-encrypted without being returned by onboarding.
+
 Joining a team requires both the signed-in matching email and possession of the invitation token delivered to that email. A token scoped to one wedding cannot be used to join another. Role values come from the invitation record, not the request body.
 
 ## 8. Household links, shared gallery links, and guest sessions

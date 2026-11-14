@@ -19,6 +19,22 @@ Scaffold acceptance: lockfile-based installation, generated route types plus Typ
 
 After reviewing the Stitch homepage, the project owner selected warm ivory and approved PRD-aligned corrections on 12 November 2026. Implement the public `/` page with responsive navigation, labelled capability illustrations, guest-access explanations, native FAQs, and a clear development-availability notice. The [design guidelines](design-guidelines.md) record its palette, typography, content corrections, and implementation boundary. This presentation milestone does not authorise the later access/planning features. Start-planning/sign-in actions currently link to the existing account shell.
 
+## Authorised account slice (13 November 2026)
+
+The project owner approved starting with registration → separate sign-in → wedding selection. Implement the common API wrapper and shared MongoDB per-IP limit first, then password hashing, opaque database sessions, logout, membership-scoped selector/direct dashboard reads, and meaningful workflow/isolation/concurrency tests. Use the existing Stitch authentication screen and warm-ivory direction.
+
+This slice does not include password reset, wedding creation/settings, or team invitation mutations. Existing membership records may be read; do not create demo weddings or totals. The remaining access milestone and open decisions below remain separate. Live verification requires dedicated development/test Atlas settings; code/build checks alone do not complete that workflow.
+
+## Authorised password-reset addition (13 November 2026)
+
+The project owner subsequently approved fixing duplicate blank-email validation and implementing password reset. This adds request/reset forms, the two reset APIs through the common wrapper, 30-minute hash-only single-use credentials, atomic password/auth-version changes, and account-email delivery/quota accounting with a Resend adapter. Test email transport is injected only in isolated tests. Missing email configuration remains unavailable; no real sending, provider provisioning, wedding mutations, or team invitations are authorised by this addition.
+
+## Authorised onboarding and retained creation keys (13 November 2026)
+
+The owner approved developing the revised Stitch onboarding flow with the review corrections: optional/blank draft details, dedicated creation form, confirmation, and membership-scoped selector/dashboard entry. No demo controls, invented guest tiers, preview status, or fabricated metrics are included. Wedding settings editing, publishing, team invitations and gallery operations remain later slices.
+
+The owner approved retaining minimal wedding-creation request records indefinitely, without TTL, including after wedding deletion. Store creator ID, request UUID, canonical input fingerprint, resulting wedding ID and timestamps, never raw wedding content or credentials. Insert the record atomically with the wedding, creator Admin membership, General album and initial encrypted gallery link. Same-key/different-input is 409; replay rechecks current access and returns unavailable when the wedding is missing/deleting or membership is revoked. Never recreate an absent wedding from a retained key. Extend this policy separately to other creation kinds before their dependent implementation.
+
 ## Source direction
 
 ```text
@@ -63,9 +79,8 @@ Email-dependent actions stay unavailable when Resend is unconfigured. Use a test
 | Reassignment state | PRD FR-04 requires a removed member's tasks to be marked as needing reassignment; current database/API clear the assignee only. | Add an explicit reassignment indicator, cleared when the assignment is resolved, before the task milestone. |
 | Guest preview | PRD FR-02/FR-12 require staff preview; guest APIs require active guest access. | Implement a membership-authorised read-only preview using guest-safe projections, including while unpublished, without granting guest mutation authority. |
 | Publishing validation | Required names/site settings are not an exhaustive checklist. | Proposed minimum for later approval: both names, city, wedding date, valid timezone, and supported theme; introduction/cover optional. Do not silently add a mandatory function or image. |
-| Replay after hard deletion | Creation keys/fingerprints live on records that are eventually removed, while the API promises replay cannot resurrect deleted resources. | Define durable request-key tombstones and explicit retention before creation/deletion guarantees are implemented. |
 
-The remaining recommendations are not approved or encoded by this scaffold. Resolve each before implementing its dependent behaviour.
+The remaining three recommendations are not approved. Resolve each before implementing its dependent behaviour. Wedding creation replay retention is now approved above; other creation kinds still need their own durable replay implementation.
 
 ## Later milestones
 

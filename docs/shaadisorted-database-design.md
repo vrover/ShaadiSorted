@@ -5,7 +5,7 @@
 **Database:** MongoDB Atlas  
 **Application data library:** Mongoose with TypeScript  
 **Companions:** [PRD v1.5](shaadisorted-prd.md), [System Design v1.3](shaadisorted-system-design.md), and [API Design v1.1](shaadisorted-api-design.md)  
-**Status:** Implementation specification; no database or Mongoose models have been created by this document
+**Status:** MVP specification; user/session/reset models, account-email delivery/shared usage, atomic wedding bootstrap with permanent creation records, and explicit access index setup are implemented locally. See [project status](project-status.md) for verification and remaining collections.
 
 ## 1. Purpose and boundaries
 
@@ -147,6 +147,7 @@ Store only the token hash. The raw token exists in the secure cookie, not a reco
 | `userId` | ObjectId | Required |
 | `tokenHash` | String | Required unique hash |
 | `status` | Enum | `PENDING`, `CONSUMED`, `REVOKED`; default `PENDING` |
+| `userAuthVersion` | Integer | Required issuance-time user auth version; a later auth-version change invalidates the link |
 | `expiresAt` | Date | Required; initial lifetime 30 minutes |
 | `consumedAt` | Date/null | Default null |
 
@@ -181,6 +182,12 @@ A new reset request revokes previous pending reset records for the user in a sho
 Publishing validates required couple/site content before enabling guest access. Disabling guest access does not delete data. A `DRAFT` or `DELETING` wedding never grants guest access even if an inconsistent flag is accidentally true.
 
 `adminCount` and media counters are controlled technical summaries with transactional reconciliation rules, not arbitrary editable settings. No itemised budget, paid amount, or balance exists.
+
+### 4.4a `weddingCreations` and onboarding defaults
+
+Wedding onboarding also stores a minimal global `weddingCreations` record scoped to its creator. On 13 November 2026 the owner approved permanent retention, including after wedding hard deletion. Fields are `_id`, `createdBy`, `requestId` (UUID), `fingerprint` (SHA-256 of canonical accepted input), `weddingId`, timestamps and `schemaVersion`. No names, city, original request body, token, or response snapshot are retained there. The unique `{ createdBy:1, requestId:1 }` index has no TTL; runtime setup verification rejects TTL indexes on this collection. New wedding creation inserts this record in the same transaction as all four bootstrap records. A retained record pointing to a missing/deleting wedding, or one for which current membership is absent/revoked, returns unavailable; it never creates a replacement. Same-key/different-input returns 409 even after resource removal. Later deletion must preserve these records.
+
+Initial onboarding stores `warm-ivory` as its theme key, without implementing guest-theme rendering. All names/city/date may be empty; canonical names/city/date are null, time zone defaults to `Asia/Kolkata`, budget is null and introduction is empty. The initial media limit comes from `WEDDING_MEDIA_LIMIT_BYTES` (default 1 GiB); this does not enable storage. The encrypted gallery token uses AES-256-GCM, a fresh 12-byte nonce and associated data `guest-link:GALLERY:<linkId>:<weddingId>:1`, with the configured key version. No token or gallery URL is exposed by creation.
 
 ### 4.5 `memberships`
 
@@ -538,6 +545,7 @@ Do not TTL-delete storage usage or current/unreconciled usage periods. Historica
 | sessions | `U { tokenHash:1 }`; `{ userId:1 }`; TTL `{ expiresAt:1 }`, `expireAfterSeconds:0` | Lookup, user invalidation maintenance, expiry |
 | passwordResets | `U { tokenHash:1 }`; `U/P { userId:1 }` where `status:PENDING`; `{ userId:1, status:1 }`; TTL expiry | Serialise issuance; consume/revoke resets |
 | weddings | `U { createdBy:1, creationRequestId:1 }` | Deduplicate create requests |
+| weddingCreations | `U { createdBy:1, requestId:1 }`; no TTL | Permanently retain minimal creation identity after wedding removal |
 | memberships | `U { weddingId:1, userId:1 }`; `{ userId:1, status:1, weddingId:1 }`; `{ weddingId:1, status:1, role:1 }` | Role lookup, wedding selector, team listing |
 | teamInvitations | `U { tokenHash:1 }`; `U/P { weddingId:1, emailNormalized:1 }` where `status:PENDING` | One active invite intent; token acceptance |
 | functions | `{ weddingId:1, status:1, startsAt:1, _id:1 }` | Chronological schedule |
@@ -643,8 +651,8 @@ Transactions are short, server-side Atlas/Mongoose operations. Use primary reads
 ### 7.1 Create a wedding
 
 1. Validate signed-in user and create-request ID.
-2. In a transaction, insert wedding with admin count 1, active creator membership, default General album, and initial gallery-link record.
-3. If the creator/request unique index already exists, return the existing authorised wedding rather than create a duplicate.
+2. In one transaction, insert the permanent creation record, wedding with admin count 1, active creator membership, default General album, and initial encrypted gallery-link record. Await all writes sequentially; all commit or all roll back.
+3. If the creator/request unique index already exists, compare its canonical-input fingerprint and return the existing currently authorised wedding rather than create a duplicate. Missing/deleting weddings and revoked membership remain unavailable; the retained request cannot resurrect them.
 4. Publish/guest access remains disabled until required settings are complete.
 
 ### 7.2 Accept/revoke team access

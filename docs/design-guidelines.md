@@ -25,7 +25,8 @@ Use dark brass for small text; the decorative brass is too light for normal text
 
 ## Typography and composition
 
-- Use the **ShaadiSorted Brand Logo** from the same Stitch project, screen `e918c6aa648340deb837c28a24638388`. Its original SVG is preserved in `public/brand/shaadisorted-logo.svg`. The compact emblem uses the original central SVG group and gradients with a cropped viewBox, without redrawing its paths. Navigation and the footer pair it with a Newsreader wordmark matching the source's aubergine **Shaadi** and brass **Sorted** treatment. Homepage brand accents and browser icons use the same emblem. The logo's original gradients are a branding exception to the flat page palette.
+- Use **ShaadiSorted Horizontal Navbar Logo**, screen `77f71a0b5f234b50a91f14e87942ee39` in the same Stitch project, for shared navigation/account headers and the footer. The original 420×96 SVG is preserved in `public/brand/shaadisorted-horizontal-logo.svg`. Its React SVG component retains the original artwork, wordmark, and tagline, maps typography to the bundled Newsreader/Plus Jakarta Sans fonts, and gives gradients/shadows unique IDs per instance. It renders at 240px desktop width and 176px mobile width, with the compact emblem below 352px.
+- The original **ShaadiSorted Brand Logo**, screen `e918c6aa648340deb837c28a24638388`, remains preserved in `public/brand/shaadisorted-logo.svg`. Its cropped emblem remains in homepage accents, account artwork, narrow-screen branding, and browser icons. The logo gradients are a branding exception to the flat page palette.
 - Use **Newsreader** for editorial headings and the logo wordmark, with italic emphasis used sparingly in headings.
 - Use **Plus Jakarta Sans** for body copy, navigation, and controls.
 - Fonts are locally hosted using `next/font/local`; the WOFF2 assets and their SIL Open Font Licenses live in `src/app/fonts`. Rendering and builds do not require Google Fonts requests.
@@ -41,10 +42,22 @@ Use dark brass for small text; the decorative brass is too light for normal text
 - Describe household invitations and per-function responses accurately. Household links and the gallery-only link/QR have different authority.
 - Omit payment/deposit logs, itemised finances, travel/hotels, dietary fields, separate family-side workspaces, custom family roles, live activity feeds, and real-time sync claims.
 - Illustrations are explicitly labelled and do not show invented saved dashboard totals, guest responses, delivery successes, or operational provider status.
-- Keep development availability visible near the primary action. Start-planning/sign-in links currently open the existing account shell; they do not create an account or wedding.
+- Keep development availability visible near the primary action. Start-planning opens registration; sign-in opens login. Wedding creation and planning tools remain upcoming.
 - Use actual section anchors and native keyboard-operable disclosure controls for mobile navigation and FAQs. Do not add placeholder legal/contact links or a signed-in avatar.
 - Keep the page server-rendered. This presentation milestone introduces no APIs, browser persistence, authentication, provider integrations, or Server Actions.
 
 ## Implemented homepage boundary
 
-The original Stitch export supplies visual direction, not executable application logic. The homepage is implemented as React presentation components and CSS Modules in the existing Next.js application. Shared font/palette tokens also style the existing public account/planning shells; those remain unpopulated and unauthorised presentation pages.
+The original Stitch export supplies visual direction, not executable application logic. The homepage is implemented as React presentation components and CSS Modules in the existing Next.js application. Shared font/palette tokens also style account and planning pages. The account slice adds real service boundaries; live verification is recorded in [project status](project-status.md).
+
+## Account screens
+
+The Stitch screen **ShaadiSorted — Authentication & Sign In** (`962e369e4f07418f82a19cc62479fe9a`, same project) supplies the two-column brand-story/form composition. Stack it on mobile, reuse the original brand assets, label every field, preserve input on failure, and show clear validation/unavailable states.
+
+Follow the approved custom email/password contract: 12–128-character passwords preserved exactly, seven-day initial session default, generic registration acknowledgement, and a separate sign-in step. Omit the export's unsupported Google sign-in, 30-day remember-device option, email-receipt claim, and end-to-end-encryption claim. The implemented password-reset forms use the same styling; unavailable email is reported honestly and reset success requires separate sign-in.
+
+## Wedding onboarding
+
+The owner approved the revised [Stitch onboarding compositions and implementation corrections](onboarding-design-review-2026-11-13.md#revised-set-review) on 13 November 2026. Use a shared signed-in header, ivory surfaces and editorial headings, a focused creation form, genuine empty/populated selectors, and restrained confirmation. Desktop partner fields sit side by side; mobile fields/cards stack. Reuse the bundled logo/fonts and accessible common controls. Use tonal cards without stock photos, cover-upload requirements, invented totals, role filters or activity snippets.
+
+The implemented journey is `/weddings` → `/weddings/new` → `/weddings/<id>/created` → dashboard. Names/city/date are optional, including a completely blank draft. Date-only validation permits valid historical dates; time zones are regional and default to India. Creation is explicit and is not autosave, publishing, email sending or guest access. Pending submissions disable controls; errors retain input. After an uncertain outcome, lock the original input/request key, offer Your weddings navigation and an explicit retry using that same request. Confirmation uses saved names or Your wedding, Draft, guest access off and Open your wedding / Your weddings. No demo simulation panels or timed success states are shipped. Settings editing, team invitations and planning tools remain later work.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoutButton } from "../../modules/auth/ui/logout-button";
 
 import { BrandLogo } from "./brand-logo";
 import styles from "./site-header.module.css";
@@ -13,9 +14,11 @@ const homeLinks = [
 export function SiteHeader({
   area,
   homeNavigation = false,
+  signedInName,
 }: {
   area: "Welcome" | "Account" | "Planning";
   homeNavigation?: boolean;
+  signedInName?: string;
 }) {
   if (homeNavigation) {
     return (
@@ -29,13 +32,13 @@ export function SiteHeader({
           </nav>
           <div className={styles.homeActions}>
             <Link className={styles.signIn} href="/login">Sign in</Link>
-            <Link className={styles.startButton} href="/login">Start planning</Link>
+            <Link className={styles.startButton} href="/register">Start planning</Link>
           </div>
           <details className={styles.mobileMenu}>
             <summary aria-label="Navigation menu"><span /><span /></summary>
             <nav aria-label="Mobile navigation">
               {homeLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
-              <Link href="/login">Sign in · Account preview</Link>
+              <Link href="/login">Sign in</Link>
             </nav>
           </details>
         </div>
@@ -48,11 +51,11 @@ export function SiteHeader({
       <Link className={styles.brand} href="/" aria-label="ShaadiSorted home">
         <BrandLogo />
       </Link>
-      <nav className={styles.navigation} aria-label={`${area} navigation`}>
-        <Link href="/weddings">
+      <nav className={`${styles.navigation} ${signedInName ? styles.signedIn : ""}`} aria-label={`${area} navigation`}>
+        <Link className={styles.weddingsLink} href="/weddings">
           Your weddings
         </Link>
-        <span className={styles.badge}>Scaffold</span>
+        {signedInName ? <><span className={styles.accountName} title={signedInName}>{signedInName}</span><LogoutButton /></> : <span className={styles.badge}>In development</span>}
       </nav>
     </header>
   );

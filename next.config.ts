@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
+  async headers() {
+    return ["/forgot-password", "/reset-password"].map((source) => ({ source, headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "private, no-store" },
+    ] }));
+  },
 };
 
 export default nextConfig;

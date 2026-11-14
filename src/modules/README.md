@@ -28,7 +28,7 @@ Server Components call authorised services directly for initial reads. Browser m
 
 Before introducing any API endpoint, implement and verify the shared pipeline: one MongoDB-backed fixed-window per-IP limiter, request/method/body bounds, Origin/CSRF validation, current authentication/capability, wedding role/scope, input schema, service, and projected response. Fail with 503 if the limiter is unavailable. All API paths and weddings share the IP's allowance; there are no feature-specific buckets or unmetered health routes.
 
-`src/lib/http` currently contains response primitives only. No API wrapper or operational limiter exists in this scaffold.
+`src/lib/http/api-handler.ts` implements the common wrapper, used by the optional catch-all API Route Handler. All supported methods and unknown paths enter the same limiter. Implemented endpoints cover registration, login, session inspection, logout, reset request, and reset consumption. Missing limiter/database/index configuration returns 503. Account reset orchestration belongs in `auth/password-reset.ts`; the Resend adapter, account-email records, and shared email capacity live in `src/lib/email`. Raw reset payloads remain in request memory. Live MongoDB verification is recorded separately in [project status](../../docs/project-status.md).
 
 ## Persistence boundary
 

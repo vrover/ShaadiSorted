@@ -1,10 +1,5 @@
-import { SiteHeader } from "@/components/layout/site-header";
+import { AuthShell } from "@/modules/auth/ui/auth-shell";
 
 export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <SiteHeader area="Account" />
-      <main id="main-content" className="workspace">{children}</main>
-    </>
-  );
+  return <AuthShell>{children}</AuthShell>;
 }

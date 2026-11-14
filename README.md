@@ -1,106 +1,122 @@
 # ShaadiSorted
 
-A shared space for planning an Indian wedding. One deployment will support multiple independent weddings, each with its own planning team and guest access.
+A shared space for planning an Indian wedding. One deployment supports independent weddings, each with its own planning team and guest access.
 
-See [project status](docs/project-status.md) for completed work, recorded checks, open decisions, and the next milestone. Keep it updated after meaningful changes.
+See [project status](docs/project-status.md) for completed work, actual checks, open decisions, and the next authorised slice. Update it after meaningful changes.
 
-## Current milestone
+## Current implementation
 
-This repository contains the approved **application scaffold and public homepage**. It provides a responsive homepage based on the reviewed Stitch design, shared layouts, a wedding-selector page, an empty dashboard shell, server configuration, a MongoDB connection helper, and HTTP response primitives. The [design guidelines](docs/design-guidelines.md) record the approved warm-ivory direction and PRD-aligned content.
+The public homepage, account flows and draft-wedding onboarding are implemented locally: registration, separate sign-in, password reset, opaque sessions/logout, atomic wedding creation, confirmation, membership-scoped selection/direct dashboard reads, the common API wrapper and one shared MongoDB per-IP rate limit. Screens follow the reviewed Stitch designs and [warm-ivory guidelines](docs/design-guidelines.md).
 
-Authentication, wedding records, business APIs, the MongoDB rate limiter, and provider integrations are **not implemented**. The homepage's labelled illustrations explain planned capabilities without saved wedding data or dashboard totals. Account and planning pages remain publicly accessible presentation shells, not protected workspaces. Start-planning/sign-in links open the existing account preview.
+Isolated Atlas tests verify accounts, reset, atomic bootstrap, concurrency, access isolation and retained creation-key replay. Browser checks cover registration → separate sign-in → create → confirmation → dashboard/selector → logout, including a deliberately lost successful creation response and safe same-key recovery. Reset sending uses an injected test transport; real email remains unconfigured. See [project status](docs/project-status.md). Missing setup returns 503. Settings editing, publishing, team invitations, planning tools and guest/media operations remain upcoming.
 
 ## Local development
 
-Requirements: Node.js **26.x** and npm **11.x**. Dependencies are pinned in `package-lock.json`; no global Next.js, TypeScript, MongoDB CLI, or Docker installation is needed.
-
-TypeScript stays on 6.0 while the current TypeScript ESLint parser requires `<6.1`. ESLint 9 is deprecated upstream but retained to satisfy the current Next.js React plugin's peer range. A scoped override pins the parser's `minimatch` to patched 11.0.1 (GHSA-g3hv-75wg-m249). Revisit these tooling pins together when upgrading the Next.js lint stack.
-
-In PowerShell, from the repository root:
+Use Node.js **26.x**, npm **11.x**, and the pinned `package-lock.json`:
 
 ```powershell
 npm.cmd ci
-npm.cmd run dev
+npm.cmd run dev -- --hostname 127.0.0.1
 ```
 
-Open <http://localhost:3000>. Credentials and an environment file are unnecessary for the scaffold.
+Open <http://127.0.0.1:3000>. Public pages and account forms render without credentials. Successful account operations need the configuration below. Use `npm` in other shells; `.cmd` avoids PowerShell's restricted script shim. To change ports, append `--port 3001` and match `APP_ORIGIN`.
 
-The `.cmd` suffix avoids the PowerShell script shim under a restricted execution policy. In other shells, use `npm` normally. To select another local port, use `npm.cmd run dev -- --port 3001`.
+Bind development to loopback: the local limiter deliberately uses one loopback identity and ignores forwarded headers. Vercel uses its platform-supplied `x-vercel-forwarded-for` header. Other ingress fails closed until explicitly supported.
 
-| Route | Current behaviour |
+TypeScript stays on 6.0 while the TypeScript ESLint parser requires `<6.1`. ESLint 9 is deprecated upstream but retained for the current Next.js React plugin peer range. The scoped parser `minimatch` override pins patched 11.0.1 (GHSA-g3hv-75wg-m249); review these pins together when upgrading tooling.
+
+| Route | Behaviour |
 | --- | --- |
-| `/` | Public homepage with section navigation, planned-feature illustrations, guest-access explanation, and accessible FAQs |
-| `/login` | Account shell using the shared auth layout; no sign-in form |
-| `/weddings` | Explicit wedding-selector shell using the shared planning layout |
-| `/weddings/<weddingId>` | Redirects to that path's dashboard shell |
-| `/weddings/<weddingId>/dashboard` | Unpopulated dashboard shell; no data is retrieved and no membership is implied |
+| `/` | Public homepage, labelled illustrations, guest-access explanation, and FAQs |
+| `/register`, `/login` | Registration and separate sign-in forms |
+| `/forgot-password`, `/reset-password` | Request a reset email; choose/confirm a new password using the emailed fragment link |
+| `/weddings` | Session-protected, membership-scoped list with a genuine empty state |
+| `/weddings/new` | Signed-in optional-details creation form; a completely blank draft is allowed |
+| `/weddings/<weddingId>/created` | Membership-protected draft confirmation; active weddings redirect to dashboard |
+| `/weddings/<weddingId>` | Verifies session/membership before redirecting to dashboard |
+| `/weddings/<weddingId>/dashboard` | Verifies current session, membership, wedding state, and role; no fabricated totals |
+| `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | POST through the common wrapper; logout returns 204 |
+| `/api/auth/session` | GET safe session projection; absent/invalid session returns unauthenticated |
+| `/api/auth/forgot-password` | POST `email`; generic 202 after configured preflight, uniform 503 if unavailable |
+| `/api/auth/reset-password` | POST `token`, `newPassword`; atomic consumption/password change/session invalidation, then separate sign-in |
+| `/api/weddings` | POST with an Idempotency-Key UUID; atomic draft bootstrap, 201 first creation / 200 authorised replay |
 
-The selected-wedding URL is a routing foundation. Its existence does not validate a wedding or authorise access. Future module services must verify the active account, membership, role, and requested resource on every protected operation.
+Each protected service checks access independently of layouts. Non-members receive 404; anonymous planning visitors go to login. Every supported API method, including OPTIONS/HEAD and unknown paths, enters the common limiter.
+
+## Configuration and explicit database setup
+
+Create the ignored `.env.local` only if it does not already exist:
+
+```powershell
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+```
+
+Account operations require `MONGODB_URI`, `MONGODB_DB`, `APP_ORIGIN`, and a separate cryptographically random `RATE_LIMIT_IP_SECRET` of at least 32 characters. Use a dedicated development Atlas resource. `APP_ORIGIN` must exactly match the browser hostname/protocol/port. Keep secrets in the ignored file, never chat, logs, or `NEXT_PUBLIC_*` variables. Configuration errors report field names only.
+
+After configuring development Atlas, check connectivity, review the index plan, then apply it:
+
+```powershell
+npm.cmd run db:check
+npm.cmd run db:setup
+npm.cmd run db:setup -- --apply
+```
+
+`db:check` only connects, pings, and disconnects. Setup explicitly creates the reviewed account/email/counter, memberships, weddings, weddingCreations, albums and guestLinks collections/indexes. It never drops or synchronises indexes. Rerun the reviewed setup when the index plan changes; missing indexes fail closed. Runtime requests do not perform setup. Creation inserts the retained request record, draft wedding, creator Admin membership, General album and encrypted gallery link in one transaction. No demo weddings or memberships are seeded.
+
+CLI commands load `.env`, then `.env.local`; existing process variables take precedence. Their `react-server` condition enables server-only imports under Node's built-in TypeScript support. CLI processes disconnect their own connections. Runtime code reuses the cached connection, with bounded timeouts, maximum pool size five, no minimum, and buffering/automatic collection/index creation disabled.
+
+Wedding creation also requires `TOKEN_ENCRYPTION_KEY`: a separate random 32-byte AES key encoded as 64 hex characters, with `TOKEN_ENCRYPTION_KEY_VERSION`. It seals the initial gallery token with authenticated wedding/link/generation context. The raw token, encrypted box and gallery URL never appear in creation responses. Store this key only in ignored/server configuration; retain it for later authorised link recovery. `WEDDING_MEDIA_LIMIT_BYTES` defaults to 1 GiB of bookkeeping capacity, without enabling media uploads.
+
+Creation request records contain IDs, canonical input fingerprints and timestamps. They have no TTL and survive wedding deletion. A retry rechecks current access; changed input returns 409, and absent/deleting weddings or revoked membership return 404. Deleted weddings are never recreated using the retained key. On an ambiguous browser result, the form locks its input and reuses the original key only on explicit retry; it does not autosave or retry automatically. Input/request state is held in page memory, so after leaving/reloading, check Your weddings before starting a new creation intent.
+
+Email and vendor discovery default to disabled. Resend, R2 and Google may remain unconfigured; credentials do not prove implemented or healthy integrations. Creating the gallery-link record does not enable guest access, expose a share link, or implement the gallery.
+
+### Password reset email
+
+Reset requests require `EMAIL_ENABLED=true`, `RESEND_API_KEY`, a plain `EMAIL_FROM` mailbox on a verified sending domain, and the exact `APP_ORIGIN`. Keep these values in the ignored local environment file. Optionally set `EMAIL_TEST_RECIPIENT` to restrict sending to that one existing account; the recovery page labels test mode without revealing the configured address. Leave email disabled until intentionally configured. No provider/domain setup or real sending was performed during implementation.
+
+Links expire in 30 minutes and only the newest link remains usable. Tokens are hash-only; outgoing plain-text content exists only in request memory. Email links put the token in a fragment, which the reset page removes immediately, keeping it out of server request URLs. Reopen the original email link if the page was reloaded after removal. A successful reset consumes the token, changes the Argon2id hash, and increments `authVersion` in one transaction, invalidating all old sessions. It clears the browser cookie and never signs in automatically.
+
+Account sends use shared UTC day/month `providerUsage` reservations (`EMAIL_DAILY_LIMIT=100`, `EMAIL_MONTHLY_LIMIT=3000` defaults), coupled transactionally to account delivery records. These are configurable admission limits, not a guarantee of remaining provider quota. `SENT` means provider acceptance; rejected sends release capacity, while unknown outcomes hold uncertain capacity. Interrupted `SENDING` records retain their reservation for manual inspection/reconciliation. Raw reset payloads cannot be recovered or blindly retried: a user requests a new link/send intent. No worker, automatic retry, campaign UI, or reconciliation command is added by this slice. Provider behavior follows the [Resend send API](https://resend.com/docs/api-reference/emails/send-email) and [idempotency contract](https://resend.com/docs/dashboard/emails/idempotency-keys).
 
 ## Verification and production startup
 
 ```powershell
+npm.cmd test
+npm.cmd run test:integration
 npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
-npm.cmd start
+npm.cmd start -- --hostname 127.0.0.1
 ```
 
-`typecheck` generates Next.js route types before running TypeScript, so it works before the first build. Linting is a separate check; it must not be inferred from a successful build. The production server uses <http://localhost:3000> by default. Stop a running development server before starting production on the same port. Use Ctrl+C to stop either server.
+Stop development before starting production on the same port. Build/typecheck/lint need no Atlas credentials. `typecheck` generates Next.js route types first. Lint is independent of build.
 
-No test runner or placeholder tests are included in this milestone. Homepage verification covers responsive layouts, section navigation, native disclosure controls, and account-preview navigation through browser smoke checks. Database-backed workflow tests belong to the access-foundation milestone.
+Unit tests use Node's built-in runner. The integration suite requires `TEST_MONGODB_URI` pointing to a development/test cluster and a separate database named `shaadisorted_test` or `shaadisorted_test_<suffix>` (`TEST_MONGODB_DB`). Never use production. Without the URI it explicitly skips. It covers duplicate/concurrent registration, session rotation/expiry/revocation/account status, two-tenant roles and revoked membership, two-process counters, cookie-only credentials, and reset replacement/expiry/concurrent consumption/rollback/session invalidation/email quota settlement. Reset tests inject an in-memory transport; no Resend request or real mail is sent. Quota tests use unused future UTC periods in the isolated test database. Tests create explicit indexes and clean only uniquely identified fixtures; they never drop databases or collections. See [project status](docs/project-status.md) for checks actually run.
 
-## Optional configuration
-
-Copy `.env.example` to the ignored `.env.local` when configuring a development database or later integrations:
-
-```powershell
-Copy-Item .env.example .env.local
-```
-
-Leave unused values blank. Server startup validates supplied configuration without connecting to external services. Missing credentials are allowed for the scaffold; features must require their own configuration before becoming operational. The configuration helper is server-only and reports invalid field names without printing values. Local loopback HTTP origins are supported, including a local production build; Vercel origins must use HTTPS.
-
-`TOKEN_ENCRYPTION_KEY` is reserved for a future 32-byte AES key encoded as 64 hex characters, with a positive key version. `RATE_LIMIT_IP_SECRET` is a separate secret of at least 32 characters. Authentication and encryption are not implemented by these configuration definitions.
-
-Email and vendor discovery default to disabled. Configuration reporting distinguishes missing, disabled, and configured credentials and separately reports that integrations are not implemented. Configured credentials are not evidence of successful provider calls. No provider SDK, provider call, or sending path is included.
-
-Never commit `.env.local`, connection strings, or credentials. No secrets use `NEXT_PUBLIC_*`.
-
-## Read-only MongoDB connectivity check
-
-After setting `MONGODB_URI` and `MONGODB_DB` for a dedicated development database:
-
-```powershell
-npm.cmd run db:check
-```
-
-This loads `.env` then `.env.local` (existing process variables take precedence), connects, executes `ping`, and disconnects. It does not provision Atlas, write records, create collections, or create indexes. Missing configuration or failed connectivity exits nonzero without logging the URI or driver error payload. Atlas connectivity is not required for type checking, linting, building, or viewing the shell.
-
-The CLI uses Node 26's built-in TypeScript support; no separate script runner is needed. Its `react-server` condition allows the explicit server-only CLI imports and is not used for browser code.
-
-The connection helper caches a connection/promise per process, starts with a pool maximum of five and no minimum, disables buffering/automatic collection and index creation, and uses bounded connection timeouts. Request code must not disconnect the shared connection. The CLI disconnects because it owns its process.
+Onboarding integration tests also verify all five bootstrap records, concurrent same-key convergence, changed-input conflicts, creator-scoped keys, rollback, current access/lifecycle checks, replay after deletion, missing configuration and safe API responses. The test-only `tests/fixtures/onboarding-preview.ts` harness serves an isolated production preview and deliberately loses the first committed creation response for browser retry verification. It is not application code and must use its guarded test database; the normal app has no failure-simulation controls.
 
 ## Source boundaries
 
-- `src/app`: thin pages and shared layouts; future API Route Handlers stay thin here too.
-- `src/components/layout`: presentation shared by the existing shells.
-- `src/components/home`: public homepage presentation and illustrations; no domain logic or persistence.
-- `src/app/fonts`: locally hosted Newsreader/Plus Jakarta Sans fonts and their licences.
-- `src/lib/config`, `src/lib/db`, `src/lib/http`: implemented server infrastructure only.
-- `src/modules`: [module conventions](src/modules/README.md); domain files are created when their features are implemented.
-- `scripts/db-check.ts`: the explicit read-only connectivity check.
+- `src/app`: thin pages, presentation layouts, and the API catch-all Route Handler.
+- `src/components/home`, `src/components/layout`: homepage, shared presentation, and branding.
+- `src/app/fonts`: local Newsreader/Plus Jakarta Sans assets and licences.
+- `src/lib`: server configuration, cached DB, HTTP pipeline, trusted IP selection, rate limiting, Resend adapter and shared email quota/delivery persistence.
+- `src/modules/auth`: schemas, Argon2id passwords, account/session/reset services/models, and account UI.
+- `src/modules/weddings`: authorised draft creation/read services, models, explicit projections and onboarding UI; settings/team/guest mutations remain future work.
+- `scripts`: read-only connectivity and reviewed index setup.
+- `tests`: workflow, isolation, and concurrency verification.
 
-Database/configuration/HTTP implementation files import `server-only`. Page layouts are presentation, not access-control boundaries. Server Components will call authorised module services directly; browser mutations will use a common Route Handler wrapper with one MongoDB-backed per-IP API limiter. No Server Actions, business API routes, fake authentication guards, or in-memory persistence are present.
+Follow [module conventions](src/modules/README.md). Server Components call authorised services directly. Browser mutations use `/api/`; there are no Server Actions or memory persistence fallbacks. Server logic imports `server-only`; DTOs explicitly allowlist output.
 
-HTTP helpers provide safe response/error envelopes, request IDs, and private/no-store headers. They are not an API wrapper: rate limiting, bounded-body/Origin validation, and authentication/authorisation must be implemented and verified together before exposing the first API route.
+The wrapper applies the shared fixed-window limit (initially 300 requests per 60-second UTC window), method/query checks, strict schemas, exact Origin checks, and 64 KiB JSON bodies with bounded read time. Responses use safe envelopes, request IDs, and private/no-store headers. Exceeded allowance returns 429 with retry timing; unavailable limiting returns 503. Passwords use Argon2id; only session token hashes are stored. Cookies are host-only, HttpOnly, SameSite=Lax, and Secure on HTTPS.
 
-## Design documents
-
-The existing documents remain the requirements and architecture references:
+## Design references
 
 - [PRD v1.5](docs/shaadisorted-prd.md)
-- [System Design v1.3](docs/shaadisorted-system-design.md)
-- [Database Design v1.2](docs/shaadisorted-database-design.md)
-- [API Design v1.1](docs/shaadisorted-api-design.md)
+- [System design v1.3](docs/shaadisorted-system-design.md)
+- [Database design v1.2](docs/shaadisorted-database-design.md)
+- [API design v1.1](docs/shaadisorted-api-design.md)
+- [Implementation plan and open decisions](docs/implementation-plan.md)
 
-See the [implementation plan](docs/implementation-plan.md) for this milestone's boundary, the first functional milestone, and decisions that still require resolution. No infrastructure was provisioned and nothing was deployed as part of scaffolding.
+No infrastructure was provisioned, real-guest messages sent, or deployment performed. Commit/push requires a separate request.

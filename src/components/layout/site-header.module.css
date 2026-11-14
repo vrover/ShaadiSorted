@@ -3,6 +3,9 @@
 .navigation { display: flex; align-items: center; gap: 1.5rem; font-size: .875rem; }
 .navigation a { color: var(--ink); text-underline-offset: .3em; }
 .badge { color: var(--muted); padding: .3rem .65rem; border: 1px solid var(--line); border-radius: 2rem; font-size: .75rem; }
+.signedIn { min-width: 0; }
+.accountName { max-width: 10rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; color: var(--ink); }
+@media (max-width: 48rem) { .signedIn .weddingsLink, .accountName { display: none; } }
 @media (max-width: 40rem) { .header { padding: 1rem 1.25rem; gap: .75rem; } .brand { font-size: 1rem; gap: .5rem; } .navigation { gap: .75rem; font-size: .8rem; } .badge { display: none; } }
 
 .homeHeader { border-bottom: 1px solid var(--line); }

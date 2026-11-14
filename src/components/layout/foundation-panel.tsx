@@ -7,24 +7,26 @@ export function FoundationPanel({
   title,
   description,
   children,
+  showAvailabilityNotice = true,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   children?: React.ReactNode;
+  showAvailabilityNotice?: boolean;
 }) {
   return (
     <section className={styles.panel} aria-labelledby="page-title">
       <p className="eyebrow">{eyebrow}</p>
       <h1 id="page-title">{title}</h1>
       <p className={styles.description}>{description}</p>
-      <div className={styles.notice}>
+      {showAvailabilityNotice && <div className={styles.notice}>
         <span className={styles.symbol} aria-hidden="true">✳</span>
         <div>
           <strong>The foundation is taking shape.</strong>
-          <p>This is an early application shell. Accounts and saved wedding workspaces are not available yet.</p>
+          <p>Wedding setup and planning tools are still being built. You can create an account and sign in.</p>
         </div>
-      </div>
+      </div>}
       {children}
       <Link className="text-link" href="/">Back to ShaadiSorted <span aria-hidden="true">↗</span></Link>
     </section>

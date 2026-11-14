@@ -13,7 +13,7 @@ const steps: { icon: IconName; title: string; description: string; note: string 
 ];
 
 const faqs = [
-  { question: "Can I start planning here today?", answer: "ShaadiSorted is currently in development. You can explore this homepage and the account preview; registration, sign-in, and saved wedding plans are coming next. The illustrations here are a look at the planned experience." },
+  { question: "Can I start planning here today?", answer: "ShaadiSorted is currently in development. You can create an account, sign in, and create a draft wedding. Functions, tasks, and team invitations are coming next. The illustrations here are a look at the planned experience." },
   { question: "Will ShaadiSorted be free to use?", answer: "Yes. ShaadiSorted is being built as a free wedding planner, with no subscriptions or paid feature tiers." },
   { question: "Can both families help with the planning?", answer: "Yes. Each wedding will have one shared workspace. Admins can invite planning members by email as Admins or Organisers. Both roles can manage functions, tasks, vendors, and households; team access and wedding deletion are reserved for Admins." },
   { question: "Can a household attend different functions?", answer: "Yes. Each household will be invited to specific functions and respond separately to each one. An attending response includes the representative plus their accompanying attendees; unanswered or declined responses contribute zero confirmed attendees." },
@@ -61,8 +61,8 @@ export function HomePage() {
             <p className={styles.eyebrow}><span className={styles.dot} /> Made for Indian weddings</p>
             <h1 id="page-title">Every celebration.<br /><em>Beautifully sorted.</em></h1>
             <p className={styles.heroDescription}>Bring your functions, family, tasks, vendors, and guests together in one shared wedding plan.</p>
-            <div className={styles.actions}><Link className="button" href="/login">Start planning <Icon name="arrow" /></Link><a className={styles.secondaryButton} href="#features">Explore the planner <Icon name="down" /></a></div>
-            <p className={styles.availability}><span className={styles.dot} /> In development. Account access is coming next.</p>
+            <div className={styles.actions}><Link className="button" href="/register">Start planning <Icon name="arrow" /></Link><a className={styles.secondaryButton} href="#features">Explore the planner <Icon name="down" /></a></div>
+            <p className={styles.availability}><span className={styles.dot} /> In development. Create your account; wedding tools come next.</p>
             <div className={styles.heroNote}><span className={styles.iconWell}><Icon name="people" /></span><div><strong>Many functions. Both families. One plan.</strong><p>A little less coordination. A little more celebration.</p></div></div>
           </div>
           <PlannerIllustration />
@@ -123,9 +123,9 @@ export function HomePage() {
           <div className={styles.faqs}>{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true" className={styles.faqPlus} /></summary><p>{faq.answer}</p></details>)}</div>
         </section>
 
-        <section className={styles.closing} aria-labelledby="closing-title"><BrandMark className={styles.closingMonogram} /><p className={styles.eyebrow}>For the big day. And every little detail.</p><h2 id="closing-title">Make room<br className={styles.mobileBreak} /> for the <em>celebration.</em></h2><p>A shared plan for everything ahead.<br />More time for the moments you’ll remember.</p><Link className="button" href="/login">Start planning <Icon name="arrow" /></Link><span className={styles.closingAvailability}>Account preview · Sign-in is coming next</span></section>
+        <section className={styles.closing} aria-labelledby="closing-title"><BrandMark className={styles.closingMonogram} /><p className={styles.eyebrow}>For the big day. And every little detail.</p><h2 id="closing-title">Make room<br className={styles.mobileBreak} /> for the <em>celebration.</em></h2><p>A shared plan for everything ahead.<br />More time for the moments you’ll remember.</p><Link className="button" href="/register">Start planning <Icon name="arrow" /></Link><span className={styles.closingAvailability}>Create an account · Wedding tools coming next</span></section>
       </main>
-      <footer className={styles.footer}><div><Link className={styles.footerBrand} href="/" aria-label="ShaadiSorted home"><BrandLogo /></Link><p>A calm, shared space to plan Indian weddings together.</p></div><nav aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#faqs">Questions?</a><Link href="/login">Account preview <Icon name="arrow" /></Link></nav><div className={styles.footerBottom}><span>© {new Date().getUTCFullYear()} ShaadiSorted</span><span>Thoughtfully taking shape. Currently in development.</span><span>Made for togetherness.</span></div></footer>
+      <footer className={styles.footer}><div><Link className={styles.footerBrand} href="/" aria-label="ShaadiSorted home"><BrandLogo /></Link><p>A calm, shared space to plan Indian weddings together.</p></div><nav aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#faqs">Questions?</a><Link href="/login">Sign in <Icon name="arrow" /></Link></nav><div className={styles.footerBottom}><span>© {new Date().getUTCFullYear()} ShaadiSorted</span><span>Thoughtfully taking shape. Currently in development.</span><span>Made for togetherness.</span></div></footer>
     </>
   );
 }

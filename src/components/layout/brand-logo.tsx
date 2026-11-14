@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { HorizontalLogo } from "./horizontal-logo";
 import styles from "./brand-logo.module.css";
 
 /** The original Stitch emblem, with its own SVG viewBox for compact placement. */
@@ -16,12 +17,12 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-/** Use within a home link; the adjacent wordmark names the decorative emblem. */
+/** Shared Stitch horizontal logo, with a compact emblem at the narrowest widths. */
 export function BrandLogo() {
   return (
     <span className={styles.lockup}>
-      <BrandMark className={styles.emblem} />
-      <span className={styles.wordmark}>Shaadi<span>Sorted</span></span>
+      <HorizontalLogo className={styles.horizontal} />
+      <span className={styles.compact}><BrandMark className={styles.emblem} /></span>
     </span>
   );
 }

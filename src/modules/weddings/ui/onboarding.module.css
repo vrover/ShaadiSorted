@@ -1,0 +1,72 @@
+.pageHeading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin: 1rem 0 2.5rem; }
+.pageHeading h1 { margin-bottom: .6rem; color: var(--accent); font-size: clamp(2.5rem, 4vw, 3.5rem); }
+.lead { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.9; }
+.pageHeading .lead { max-width: 36rem; }
+.empty { max-width: 49rem; margin: 1rem auto; text-align: center; padding: 3.5rem 3rem; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; }
+.empty h1 { color: var(--accent); font-size: clamp(2.7rem, 5vw, 3.7rem); }
+.empty .lead { max-width: 31rem; margin: auto; }
+.symbol { display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--well); color: var(--gold-ink); margin: .5rem 0 1rem; }
+.symbol svg { width: 1.8rem; height: 1.8rem; }
+.empty > a { margin: 2rem 0; }
+.draftNotice { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: .5rem; background: var(--well); color: var(--muted); text-align: left; }
+.draftNotice > svg { flex-shrink: 0; color: var(--gold-ink); margin-top: .2rem; }
+.draftNotice p { font-size: .8rem; line-height: 1.9; margin: 0; }
+.joining { margin: 2.5rem 0 0; padding: 1rem; border-top: 1px solid var(--line); font-size: .8rem; line-height: 1.9; color: var(--muted); text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.weddingCard { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); color: var(--ink); text-decoration: none; min-width: 0; }
+.weddingCard:hover { border-color: var(--accent); box-shadow: 0 .4rem 1rem #56354a06; }
+.cardTop { display: flex; flex-wrap: wrap; gap: .5rem; }
+.badge, .lifecycle { font-size: .68rem; border-radius: 1rem; padding: .2rem .7rem; font-weight: 600; }
+.badge { background: var(--well); color: var(--gold-ink); }
+.lifecycle { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.weddingCard h2 { color: var(--accent); font: 400 2rem/1.2 var(--font-display); letter-spacing: -.025em; margin: 1.6rem 0 1rem; overflow-wrap: anywhere; }
+.meta { display: flex; gap: .6rem; color: var(--muted); font-size: .8rem; margin: .4rem 0; line-height: 1.7; overflow-wrap: anywhere; }
+.meta svg { flex-shrink: 0; color: var(--gold-ink); }
+.openWedding { display: flex; align-items: center; justify-content: space-between; gap: .7rem; background: var(--well); color: var(--accent); padding: .7rem .8rem; border-radius: .3rem; margin-top: 1.8rem; font-size: .8rem; }
+.formPage { max-width: 46rem; margin: 0 auto; }
+.back { margin: 0 0 1.25rem; }
+.formCard { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: 2.5rem; }
+.formCard h1 { font-size: clamp(2.5rem, 4vw, 3.5rem); color: var(--accent); line-height: 1.1; }
+.formCard h1 em { font-weight: 400; }
+.formCard > .lead { margin: 1.3rem 0 2rem; }
+.formFields { border: 0; margin: 0 0 1.5rem; padding: 0; min-width: 0; }
+.formFields:disabled { opacity: .7; }
+.nameFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.field { margin: .5rem 0 1.5rem; min-width: 0; }
+.field label { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; color: var(--ink); font-size: .78rem; font-weight: 600; }
+.field label span { font-size: .68rem; font-weight: 400; color: var(--muted); }
+.field input, .field select { display: block; min-width: 0; width: 100%; min-height: 3rem; font: inherit; font-size: .85rem; color: var(--ink); padding: .75rem .8rem; border: 1px solid #c8bcb0; border-radius: .35rem; background: var(--paper); }
+.field input[aria-invalid="true"] { border-color: #a0343b; }
+.field input:disabled { opacity: .65; }
+.field input[type="date"] { appearance: none; }
+.helper { font-size: .7rem; color: var(--muted); line-height: 1.8; margin: .7rem 0 0; }
+.datePanel { padding: 1rem; border-radius: .5rem; background: var(--paper); margin: 0 0 1.8rem; }
+.datePanel .field { margin: 0 0 .8rem; }
+.checkbox { display: flex; align-items: center; gap: .6rem; font-size: .75rem; min-height: 2.75rem; color: var(--muted); }
+.checkbox input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.formActions { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-top: 2rem; }
+.formActions > button { font-size: .8rem; }
+.formActions > button:disabled { opacity: .65; cursor: wait; }
+.fieldError { font-size: .75rem; color: #a0343b; line-height: 1.7; margin-top: .5rem; }
+.errorBanner { padding: 1rem 1.2rem; margin-bottom: 1.5rem; background: #fff3ef; border: 1px solid #d8a2a2; border-radius: .5rem; color: #833138; font-size: .8rem; line-height: 1.9; }
+.errorBanner p { margin: .25rem 0; }
+.confirmation { max-width: 49rem; margin: 1rem auto; padding: 3.5rem 3rem; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; text-align: center; }
+.confirmation h1 { font-size: clamp(2.7rem, 5vw, 3.7rem); color: var(--accent); }
+.couple { font: italic 400 2rem/1.3 var(--font-display); color: var(--accent); margin: 1.5rem 0 .7rem; }
+.confirmation > .lead { margin: 2rem 0 1.3rem; }
+.confirmation .formActions { justify-content: center; flex-wrap: wrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 60rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+  .pageHeading { align-items: flex-start; flex-direction: column; gap: 1.3rem; }
+  .pageHeading > a { width: 100%; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .empty, .confirmation { padding: 2rem 1.3rem; }
+  .formCard { padding: 1.6rem 1.2rem; }
+  .formCard h1 { font-size: 2.6rem; }
+  .nameFields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .formActions { flex-direction: column; align-items: stretch; }
+  .formActions > a, .formActions > button { justify-content: center; text-align: center; }
+  .empty > a { display: flex; }
+  .confirmation .formActions { align-items: stretch; }
+}

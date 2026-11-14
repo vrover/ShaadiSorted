@@ -4,7 +4,7 @@
 **Date:** 12 November 2026  
 **Implementation target:** Next.js Route Handlers on the Node.js runtime  
 **Companions:** [PRD v1.5](shaadisorted-prd.md), [System Design v1.3](shaadisorted-system-design.md), [Database Design v1.2](shaadisorted-database-design.md)  
-**Status:** Implementation specification; no endpoints have been implemented or deployed
+**Status:** MVP specification; registration/login/session/logout, password reset and atomic draft-wedding creation are implemented locally. See [project status](project-status.md) for verification, email configuration limits, and remaining endpoints. Nothing deployed.
 
 ## 1. Purpose and API boundaries
 
@@ -193,6 +193,8 @@ Forgot-password gives the same 202 response for existing/unknown addresses and d
 
 No reset/invitation token is returned in the JSON response. Email remains the delivery channel. Until sending is configured, real-email actions are unavailable or explicitly limited to the configured test recipient; no fake email success is shown in planning screens.
 
+Implemented reset navigation uses `/forgot-password` and `/reset-password#token=<opaque-token>`. The browser reads and removes the fragment; it is never sent to the server as a query/path. GET does not inspect or consume reset credentials. Reset pages are dynamic, private/no-store, no-referrer, and excluded from indexing. POST submits only `token` and `newPassword`; success clears the planning cookie and requires separate sign-in. Password comparison/confirmation is also available in the UI without changing the API body. Reloading after fragment removal requires reopening the original email link or requesting a replacement.
+
 ## 6. Weddings, settings, and team
 
 ### 6.1 Wedding endpoints
@@ -208,6 +210,8 @@ No reset/invitation token is returned in the JSON response. Email remains the de
 | WED-07 | `GET /api/weddings/{weddingId}/configuration` | Team | None | 200 supported themes/categories, validation limits, integration availability |
 
 Create body: optional `couple:{partnerOneName?,partnerTwoName?}`, `city`, `weddingDate`, `timezone`, `introduction`, `themeKey`, `overallBudgetPaise`. Missing content remains a draft. Server chooses lifecycle state, creator membership, default album, and initial gallery link. Guest access starts false.
+
+The implemented onboarding POST permits an entirely blank draft and valid historical dates; it imposes no future-date requirement. The initial supported creation theme key is `warm-ivory`; theme selection/rendering remains later work. A creation UUID is required in `Idempotency-Key`. The creator-scoped fingerprint and resulting wedding ID are retained indefinitely in `weddingCreations`, including after deletion, without storing wedding content. A matching replay returns 200 with the current safe WeddingDTO only after current session/membership/lifecycle checks; absent/deleting resources or revoked membership return 404 and are never recreated. Changed accepted input returns 409 `IDEMPOTENCY_KEY_REUSED`. First successful creation returns 201. Neither response exposes bootstrap tokens, encrypted boxes, request fingerprints or media counters. Server Component selector/detail/confirmation reads use authorised services directly; other wedding API methods remain planned.
 
 Patch fields: `couple`, `city`, `weddingDate`, `timezone`, `introduction`, `themeKey`, `coverPhotoId`, `overallBudgetPaise`, `guestAccessEnabled`. `expectedVersion` is required. Couple object changes are merged only through its known keys. Currency is fixed INR; IDs/counters/memberships/lifecycle internals cannot be patched.
 
@@ -526,7 +530,7 @@ DELETE of versioned resources carries expectedVersion in its query. Link control
 
 | Operation | Identity and behaviour |
 | --- | --- |
-| Wedding creation | Idempotency-Key -> creationRequestId scoped to creator; persist creation fingerprint |
+| Wedding creation | Idempotency-Key scoped to creator; permanent minimal weddingCreations record/fingerprint, retained after wedding removal with no TTL |
 | Campaign creation | Idempotency-Key -> creationRequestId scoped to creator/wedding; persist creation fingerprint and explicit recipient selection |
 | Upload initiation | Client uploadId scoped to authorised owner/tenant; persist original request metadata/fingerprint |
 | Upload completion | Stable upload identity and processing state; READY replay returns existing result |

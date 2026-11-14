@@ -10,7 +10,7 @@ Consult the references relevant to the change:
 - [System design](docs/shaadisorted-system-design.md): architecture and operational boundaries.
 - [Database design](docs/shaadisorted-database-design.md): fields, indexes, transactions, and lifecycle rules.
 - [API design](docs/shaadisorted-api-design.md): HTTP contracts and error/replay semantics.
-- [Implementation plan](docs/implementation-plan.md): milestones, the approved no-hard-cap admin decision, and unresolved decisions on reassignment state, guest preview, publishing validation, and replay after deletion. Recommendations in the open-decision table are not approved decisions.
+- [Implementation plan](docs/implementation-plan.md): milestones, approved no-hard-cap admins and non-expiring wedding-creation request retention, and open decisions on reassignment state, guest preview and publishing validation. Recommendations in the open-decision table are not approved decisions.
 - [Module conventions](src/modules/README.md) and [README](README.md): implementation boundaries and local setup.
 - [Design guidelines](docs/design-guidelines.md): approved warm-ivory visual direction, typography, and PRD-aligned homepage content.
 - [Project status](docs/project-status.md): completed work, recorded verification, open decisions, and next milestone. Progress tracking does not authorise new milestones.
@@ -47,3 +47,13 @@ Consult the references relevant to the change:
 - `npm.cmd run db:check` is a read-only connectivity check and requires development Atlas configuration. Use isolated development/test resources; never production data for tests. Do not send to real guests without explicit authorisation.
 - Preserve existing user work, design documents, and Git history. Do not commit, push, provision infrastructure, or deploy unless requested. Report what changed, verification results, and any checks that could not be completed.
 - Update `docs/project-status.md` after each meaningful completed task. Keep completed work, pending work, approved/open decisions, and dated verification accurate; record only checks actually run and do not treat a UI shell as a completed functional workflow.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
