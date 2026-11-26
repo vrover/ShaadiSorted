@@ -222,6 +222,7 @@ Membership and admin-count changes share a transaction that writes the wedding r
 | `status` | Enum | `PENDING`, `ACCEPTED`, `REVOKED`, `EXPIRED` |
 | `expiresAt` | Date | Required; initial lifetime seven days |
 | `acceptedAt`, `acceptedBy` | Date/ObjectId or null | Set together on acceptance |
+| `acceptedMembershipVersion` | Integer/null | Membership version created by this acceptance. Replay only while the same grant remains active |
 
 Only one `PENDING` invitation may exist per wedding/email. Before issuing a replacement, explicitly mark an elapsed pending invite `EXPIRED` or revoke a valid pending invite. A partial unique index cannot automatically exclude records by the moving current time.
 

@@ -13,7 +13,7 @@ const steps: { icon: IconName; title: string; description: string; note: string 
 ];
 
 const faqs = [
-  { question: "Can I start planning here today?", answer: "ShaadiSorted is currently in development. You can create an account, sign in, and create a draft wedding. Functions, tasks, and team invitations are coming next. The illustrations here are a look at the planned experience." },
+  { question: "Can I start planning here today?", answer: "ShaadiSorted is currently in development. You can create an account, start a draft wedding, and edit its details. Team invitations are available when email is configured. The illustrations show planned tools such as functions and tasks." },
   { question: "Will ShaadiSorted be free to use?", answer: "Yes. ShaadiSorted is being built as a free wedding planner, with no subscriptions or paid feature tiers." },
   { question: "Can both families help with the planning?", answer: "Yes. Each wedding will have one shared workspace. Admins can invite planning members by email as Admins or Organisers. Both roles can manage functions, tasks, vendors, and households; team access and wedding deletion are reserved for Admins." },
   { question: "Can a household attend different functions?", answer: "Yes. Each household will be invited to specific functions and respond separately to each one. An attending response includes the representative plus their accompanying attendees; unanswered or declined responses contribute zero confirmed attendees." },

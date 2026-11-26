@@ -18,10 +18,7 @@ export interface EmailUsageRecord {
 }
 const options = { strict: "throw" as const, timestamps: true, versionKey: false as const, autoCreate: false, autoIndex: false };
 const integer = { type: Number, required: true, min: 0, validate: Number.isSafeInteger };
-const deliverySchema = new Schema<AccountEmailRecord>({
-  scope: { type: String, enum: ["ACCOUNT"], required: true, immutable: true },
-  kind: { type: String, enum: ["PASSWORD_RESET"], required: true, immutable: true },
-  recipientUserId: { type: Schema.Types.ObjectId, required: true, immutable: true },
+const deliveryFields = {
   recipientEmail: { type: String, required: true, maxlength: 254, immutable: true },
   payloadHash: { type: String, required: true, match: /^[a-f0-9]{64}$/, immutable: true },
   idempotencyKey: { type: String, required: true, maxlength: 256, immutable: true },
@@ -36,6 +33,23 @@ const deliverySchema = new Schema<AccountEmailRecord>({
     recipients: { ...integer, min: 1 },
   }, { _id: false }), required: true },
   version: { ...integer, default: 0 }, schemaVersion: { ...integer, default: 1 },
+};
+const deliverySchema = new Schema<AccountEmailRecord>({
+  ...deliveryFields,
+  scope: { type: String, enum: ["ACCOUNT"], required: true, immutable: true },
+  kind: { type: String, enum: ["PASSWORD_RESET"], required: true, immutable: true },
+  recipientUserId: { type: Schema.Types.ObjectId, required: true, immutable: true },
+}, { ...options, collection: "emailDeliveries" });
+
+export type TeamEmailRecord = Omit<AccountEmailRecord, "scope" | "kind" | "recipientUserId"> & {
+  scope: "TEAM"; kind: "TEAM_INVITATION"; weddingId: Types.ObjectId; teamInvitationId: Types.ObjectId;
+};
+const teamDeliverySchema = new Schema<TeamEmailRecord>({
+  ...deliveryFields,
+  scope: { type: String, enum: ["TEAM"], required: true, immutable: true },
+  kind: { type: String, enum: ["TEAM_INVITATION"], required: true, immutable: true },
+  weddingId: { type: Schema.Types.ObjectId, required: true, immutable: true },
+  teamInvitationId: { type: Schema.Types.ObjectId, required: true, immutable: true },
 }, { ...options, collection: "emailDeliveries" });
 const usageSchema = new Schema<EmailUsageRecord>({
   _id: { type: String, required: true }, provider: { type: String, enum: ["RESEND"], required: true },
@@ -45,4 +59,5 @@ const usageSchema = new Schema<EmailUsageRecord>({
 }, { ...options, collection: "providerUsage" });
 
 export const AccountEmail: Model<AccountEmailRecord> = (mongoose.models.ShaadiSortedAccountEmail as Model<AccountEmailRecord> | undefined) || mongoose.model<AccountEmailRecord>("ShaadiSortedAccountEmail", deliverySchema);
+export const TeamEmail: Model<TeamEmailRecord> = (mongoose.models.ShaadiSortedTeamEmail as Model<TeamEmailRecord> | undefined) || mongoose.model<TeamEmailRecord>("ShaadiSortedTeamEmail", teamDeliverySchema);
 export const EmailUsage: Model<EmailUsageRecord> = (mongoose.models.ShaadiSortedEmailUsage as Model<EmailUsageRecord> | undefined) || mongoose.model<EmailUsageRecord>("ShaadiSortedEmailUsage", usageSchema);

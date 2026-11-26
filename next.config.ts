@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
   async headers() {
-    return ["/forgot-password", "/reset-password"].map((source) => ({ source, headers: [
+    return ["/forgot-password", "/reset-password", "/team-invitation"].map((source) => ({ source, headers: [
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "Cache-Control", value: "private, no-store" },
     ] }));

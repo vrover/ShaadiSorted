@@ -40,16 +40,31 @@ export const accessIndexPlan: {
   ] },
 ];
 
+export const teamIndexPlan: typeof accessIndexPlan = [
+  { collection: "teamInvitations", indexes: [
+    { name: "team_invitations_token_unique", key: { tokenHash: 1 }, unique: true },
+    { name: "team_invitations_pending_email_unique", key: { weddingId: 1, emailNormalized: 1 }, unique: true, partialFilterExpression: { status: "PENDING" } },
+    { name: "team_invitations_wedding_page", key: { weddingId: 1, _id: 1 } },
+  ] },
+  { collection: "emailDeliveries", indexes: [
+    { name: "team_email_invitation_unique", key: { weddingId: 1, teamInvitationId: 1 }, unique: true, partialFilterExpression: { scope: "TEAM" } },
+  ] },
+];
+// Setup includes team indexes. Existing account and wedding routes only require their own baseline.
+const baselineIndexes = accessIndexPlan.slice();
+accessIndexPlan.push(...teamIndexPlan);
 const verified = new WeakMap<mongo.Db, Promise<void>>();
+const verifiedTeam = new WeakMap<mongo.Db, Promise<void>>();
 
 /** Verification only. Runtime traffic must never create collections or indexes. */
-export async function requireAccessIndexes(db: mongo.Db) {
-  let pending = verified.get(db);
+export async function requireAccessIndexes(db: mongo.Db, team = false) {
+  const cache = team ? verifiedTeam : verified;
+  let pending = cache.get(db);
   if (!pending) {
     pending = (async () => {
-      for (const plan of accessIndexPlan) {
+      for (const plan of team ? teamIndexPlan : baselineIndexes) {
         const indexes = await db.collection(plan.collection).indexes();
-        if (plan.collection === "weddingCreations" && indexes.some((index) => index.expireAfterSeconds !== undefined)) throw new Error("Creation receipts must not expire");
+        if (["weddingCreations", "teamInvitations"].includes(plan.collection) && indexes.some((index) => index.expireAfterSeconds !== undefined)) throw new Error("Operational records must not expire");
         for (const expected of plan.indexes) {
           if (!indexes.some((actual) =>
             JSON.stringify(Object.entries(actual.key)) === JSON.stringify(Object.entries(expected.key)) &&
@@ -60,7 +75,7 @@ export async function requireAccessIndexes(db: mongo.Db) {
         }
       }
     })();
-    verified.set(db, pending);
+    cache.set(db, pending);
   }
-  try { await pending; } catch (error) { verified.delete(db); throw error; }
+  try { await pending; } catch (error) { cache.delete(db); throw error; }
 }

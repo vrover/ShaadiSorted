@@ -26,7 +26,7 @@ export default async function WeddingSelectorPage({ searchParams }: { searchPara
         <Link className="button" href="/weddings/new">Create your wedding <WeddingIcon kind="arrow" /></Link><DraftNotice />
       </div>}
       {result.nextCursor && <Link className="text-link" href={`/weddings?cursor=${encodeURIComponent(result.nextCursor)}`}>Next weddings <span aria-hidden="true">→</span></Link>}
-      <p className={styles.joining}>Each wedding has its own planning team. Email-based team invitations are coming next.</p>
+      <p className={styles.joining}>Each wedding has its own planning team. If you received an invitation, open the link from your email.</p>
     </section>
   );
 }

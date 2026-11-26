@@ -39,6 +39,7 @@ export function errorResponse(error: unknown, requestId: string = randomUUID()) 
         requestId,
         retryable: safeError.retryable,
         ...(safeError.fieldErrors ? { fieldErrors: safeError.fieldErrors } : {}),
+        ...(safeError.details ? { details: safeError.details } : {}),
       },
     },
     { status: safeError.status, headers: responseHeaders(requestId) },

@@ -35,6 +35,14 @@ The owner approved developing the revised Stitch onboarding flow with the review
 
 The owner approved retaining minimal wedding-creation request records indefinitely, without TTL, including after wedding deletion. Store creator ID, request UUID, canonical input fingerprint, resulting wedding ID and timestamps, never raw wedding content or credentials. Insert the record atomically with the wedding, creator Admin membership, General album and initial encrypted gallery link. Same-key/different-input is 409; replay rechecks current access and returns unavailable when the wedding is missing/deleting or membership is revoked. Never recreate an absent wedding from a retained key. Extend this policy separately to other creation kinds before their dependent implementation.
 
+## Authorised wedding details slice (26 November 2026)
+
+The owner approved fixing onboarding date validation and implementing Wedding details from the reviewed desktop and mobile Stitch screens. Admins and Organisers can edit partner names, city, date, time zone, introduction and one optional INR estimate. Blank draft details and valid past dates remain supported. Settings use a version check on save and an explicit load-latest action after a conflict. Team access, publishing, themes and cover uploads remain separate.
+
+## Authorised team access slice (26 November 2026)
+
+Implement Admin invitation, explicit replacement and revocation, matching-email acceptance, team member listing and Organiser removal. Use the existing provider settings and shared email quota with an injected transport for verification. Task assignment cleanup and its reassignment indicator belong to the later tasks milestone because the task module does not yet exist.
+
 ## Source direction
 
 ```text

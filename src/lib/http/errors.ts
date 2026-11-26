@@ -5,6 +5,7 @@ export class ApiError extends Error {
   public readonly code: string;
   public readonly retryable: boolean;
   public readonly fieldErrors?: Record<string, string[]>;
+  public readonly details?: { currentVersion: number };
 
   constructor(
     status: number,
@@ -12,6 +13,7 @@ export class ApiError extends Error {
     message: string,
     retryable = false,
     fieldErrors?: Record<string, string[]>,
+    details?: { currentVersion: number },
   ) {
     super(message);
     this.name = "ApiError";
@@ -19,5 +21,6 @@ export class ApiError extends Error {
     this.code = code;
     this.retryable = retryable;
     this.fieldErrors = fieldErrors;
+    this.details = details;
   }
 }

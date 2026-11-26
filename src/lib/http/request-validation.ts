@@ -14,6 +14,29 @@ export function validateOrigin(request: Request) {
   }
 }
 
+/** Next may supply an empty request stream even when the browser sent no payload. */
+export async function requireEmptyBody(request: Request) {
+  const unexpected = () => new ApiError(400, "INVALID_JSON", "This request must not have a body.");
+  const length = request.headers.get("content-length");
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > 0)) throw unexpected();
+  if (!request.body) return;
+
+  const reader = request.body.getReader();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; void reader.cancel().catch(() => {}); }, 5000);
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (timedOut) throw unexpected();
+      if (done) return;
+      if (value.byteLength) {
+        void reader.cancel().catch(() => {});
+        throw unexpected();
+      }
+    }
+  } finally { clearTimeout(timer); reader.releaseLock(); }
+}
+
 export async function readJson(request: Request): Promise<unknown> {
   if (!/^application\/json(?:\s*;.*)?$/i.test(request.headers.get("content-type") || "")) {
     throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use a JSON request body.");

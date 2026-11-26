@@ -2,7 +2,7 @@ import "server-only";
 
 import mongoose, { type ClientSession, type Types } from "mongoose";
 import { ApiError } from "../http/errors.ts";
-import { AccountEmail, EmailUsage } from "./models.ts";
+import { AccountEmail, EmailUsage, TeamEmail } from "./models.ts";
 import type { EmailSettings, SendOutcome } from "./resend.ts";
 
 export function emailPeriods(settings: EmailSettings, now: Date) {
@@ -39,9 +39,16 @@ export async function reserveEmailCapacity(settings: EmailSettings, now: Date, s
   return { dayKey: periods[0].key, monthKey: periods[1].key, state: "RESERVED" as const, recipients: 1 };
 }
 /** Conditional settlement makes retries safe; a crashed SENDING reservation stays held for reconciliation. */
-export async function settleAccountEmail(id: Types.ObjectId, outcome: SendOutcome, now: Date) {
+export function settleAccountEmail(id: Types.ObjectId, outcome: SendOutcome, now: Date) {
+  return settleEmail(id, outcome, now, { scope: "ACCOUNT" });
+}
+
+export async function settleEmail(id: Types.ObjectId, outcome: SendOutcome, now: Date, target: { scope: "ACCOUNT" } | { scope: "TEAM"; weddingId: Types.ObjectId }) {
+  const filter = { _id: id, status: "SENDING" as const, "quotaReservation.state": "RESERVED" as const };
   await mongoose.connection.transaction(async (session) => {
-    const delivery = await AccountEmail.findOne({ _id: id, scope: "ACCOUNT", status: "SENDING", "quotaReservation.state": "RESERVED" }).session(session).lean();
+    const delivery = target.scope === "TEAM"
+      ? await TeamEmail.findOne({ ...filter, ...target }).session(session).lean()
+      : await AccountEmail.findOne({ ...filter, scope: "ACCOUNT" }).session(session).lean();
     if (!delivery) return;
     const state = outcome.status === "SENT" ? "COMMITTED" : outcome.status === "UNKNOWN" ? "UNCERTAIN" : "RELEASED";
     for (const key of [delivery.quotaReservation.dayKey, delivery.quotaReservation.monthKey]) {
@@ -50,11 +57,13 @@ export async function settleAccountEmail(id: Types.ObjectId, outcome: SendOutcom
       } }, { session });
       if (result.modifiedCount !== 1) throw new Error("Email accounting needs reconciliation");
     }
-    await AccountEmail.updateOne({ _id: id, status: "SENDING", "quotaReservation.state": "RESERVED" }, {
+    const update = {
       $set: { status: outcome.status, "quotaReservation.state": state,
         providerMessageId: outcome.status === "SENT" ? outcome.providerMessageId : null,
         acceptedAt: outcome.status === "SENT" ? now : null, lastErrorCode: outcome.status === "SENT" ? null : outcome.code },
       $inc: { version: 1 },
-    }, { session });
+    };
+    if (target.scope === "TEAM") await TeamEmail.updateOne({ ...filter, ...target }, update, { session });
+    else await AccountEmail.updateOne({ ...filter, scope: "ACCOUNT" }, update, { session });
   });
 }

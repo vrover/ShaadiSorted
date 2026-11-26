@@ -1,0 +1,134 @@
+.heading {
+  margin: 1.4rem 0 1.8rem;
+}
+
+.heading h1 {
+  color: var(--accent);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  margin: .35rem 0 .6rem;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  color: var(--gold-ink);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.identity p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.section + .section {
+  margin-top: 1.6rem;
+}
+
+.section h2 {
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+  padding-bottom: .65rem;
+}
+
+.section input[type="date"] {
+  margin-bottom: -.7rem;
+}
+
+.section label + p {
+  margin: 0 0 .5rem;
+}
+
+.section textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 6rem;
+  font: inherit;
+  font-size: .85rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #c8bcb0;
+  border-radius: .35rem;
+  padding: .75rem .8rem;
+}
+
+.section textarea[aria-invalid="true"] {
+  border-color: #a0343b;
+}
+
+.counter {
+  font-size: .74rem;
+  color: var(--muted);
+  margin: -1rem 0 0;
+  text-align: right;
+}
+
+.budget {
+  position: relative;
+  max-width: 22rem;
+}
+
+.budget span {
+  position: absolute;
+  inset: .7rem auto auto .85rem;
+  color: var(--gold-ink);
+}
+
+.budget input {
+  padding-inline-start: 2rem;
+}
+
+.saveStatus {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-top: 1.2rem;
+}
+
+.actions {
+  flex-direction: row-reverse;
+  margin-top: .9rem;
+}
+
+.conflict,
+.success {
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .9rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: .85rem;
+}
+
+.conflict {
+  background: var(--well);
+  color: var(--ink);
+}
+
+.success {
+  background: #eef4ee;
+  color: #285039;
+}
+
+.conflict p,
+.success p {
+  margin: 0;
+}
+
+.conflict p + p {
+  margin: .4rem 0 .7rem;
+}
+
+@media (max-width: 40rem) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions > a {
+    padding: .6rem 0;
+  }
+}

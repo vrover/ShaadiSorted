@@ -21,11 +21,13 @@ export default async function WeddingDashboardPage({ params }: { params: Promise
         eyebrow="Wedding dashboard"
         showAvailabilityNotice={false}
         title={weddingTitle(context.wedding.couple)}
-        description="Your shared space is ready. Settings editing, functions, tasks and invitations will follow in the next milestones."
+        description="Your shared space is ready. Complete your wedding details whenever you’re ready."
       />
       <p>{context.wedding.status === "DRAFT" ? "Draft · Guest access is off" : "Active wedding"} · {context.wedding.myRole === "ADMIN" ? "Admin" : "Organiser"}</p>
       <p>{context.wedding.city || "City undecided"} · {context.wedding.weddingDate || "Date undecided"}</p>
       <p>Wedding time zone: {context.wedding.timezone}</p>
+      <Link className="button" href={`/weddings/${context.wedding.id}/settings`}>Edit wedding details</Link>
+      {" "}<Link className="text-link" href={`/weddings/${context.wedding.id}/team`}>Wedding team</Link>
     </>
   );
 }

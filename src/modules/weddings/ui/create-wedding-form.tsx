@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { createWeddingSchema, DEFAULT_TIMEZONE, type CreateWeddingInput } from "../schemas";
+import { createWeddingSchema, DEFAULT_TIMEZONE, weddingTimezones, type CreateWeddingInput } from "../schemas";
 import { DraftNotice, WeddingIcon } from "./wedding-ui";
 import styles from "./onboarding.module.css";
 
 type Reply = { data?: { id?: string }; error?: { code?: string; message?: string; fieldErrors?: Record<string, string[]> } };
-const zones = [["Asia/Kolkata", "India"], ["Asia/Dubai", "Dubai"], ["Europe/London", "London"], ["America/New_York", "New York"], ["America/Los_Angeles", "Los Angeles"], ["Asia/Singapore", "Singapore"]];
 
 export function CreateWeddingForm() {
   const router = useRouter();
@@ -26,6 +25,11 @@ export function CreateWeddingForm() {
     event.preventDefault();
     if (submitting.current) return;
     setError(""); setFields({});
+    if (!undecided && dateInput.current?.validity.badInput) {
+      setFields({ weddingDate: ["Enter a complete calendar date, or leave it blank."] });
+      dateInput.current.focus();
+      return;
+    }
     const parsed = createWeddingSchema.safeParse({ couple: { partnerOneName: partnerOne, partnerTwoName: partnerTwo }, city: city.trim() || null, weddingDate: undecided ? null : dateInput.current?.value || null, timezone });
     if (!parsed.success) {
       const errors: Record<string, string[]> = {};
@@ -74,7 +78,7 @@ export function CreateWeddingForm() {
         <label className={styles.checkbox}><input type="checkbox" checked={undecided} onChange={(e) => { setUndecided(e.target.checked); if (e.target.checked) { previousDate.current = dateInput.current?.value || date; setDate(""); } else setDate(previousDate.current); }} />Not decided yet</label>
         <p className={styles.helper} id="date-hint">Individual functions can have their own dates and venues later.</p>
       </div>
-      <div className={styles.field}><label htmlFor="wedding-timezone">Time zone</label><select id="wedding-timezone" name="timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} aria-describedby="timezone-hint">{zones.map(([value, label]) => <option key={value} value={value}>{label} — {value}</option>)}</select><p id="timezone-hint" className={styles.helper}>Function times will be shown in this time zone.</p>{fieldError("timezone")}</div>
+      <div className={styles.field}><label htmlFor="wedding-timezone">Time zone</label><select id="wedding-timezone" name="timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} aria-describedby="timezone-hint">{weddingTimezones.map(([value, label]) => <option key={value} value={value}>{label} — {value}</option>)}</select><p id="timezone-hint" className={styles.helper}>Function times will be shown in this time zone.</p>{fieldError("timezone")}</div>
     </fieldset>
     <DraftNotice />
     <div className={styles.formActions}><button className="button" type="submit" disabled={pending}>{pending ? "Creating your draft…" : uncertain ? "Check this request again" : "Create wedding"}<WeddingIcon kind="arrow" /></button><Link className="text-link" href="/weddings">Back to your weddings</Link></div>

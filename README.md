@@ -8,7 +8,7 @@ See [project status](docs/project-status.md) for completed work, actual checks, 
 
 The public homepage, account flows and draft-wedding onboarding are implemented locally: registration, separate sign-in, password reset, opaque sessions/logout, atomic wedding creation, confirmation, membership-scoped selection/direct dashboard reads, the common API wrapper and one shared MongoDB per-IP rate limit. Screens follow the reviewed Stitch designs and [warm-ivory guidelines](docs/design-guidelines.md).
 
-Isolated Atlas tests verify accounts, reset, atomic bootstrap, concurrency, access isolation and retained creation-key replay. Browser checks cover registration → separate sign-in → create → confirmation → dashboard/selector → logout, including a deliberately lost successful creation response and safe same-key recovery. Reset sending uses an injected test transport; real email remains unconfigured. See [project status](docs/project-status.md). Missing setup returns 503. Settings editing, publishing, team invitations, planning tools and guest/media operations remain upcoming.
+Admins and Organisers can edit wedding details through the dashboard, including an optional introduction and one overall INR estimate. Admins can invite teammates and revoke Organiser access. Invitation and reset email require provider configuration. See [project status](docs/project-status.md) for verification. Publishing, planning tools and guest/media operations remain upcoming.
 
 ## Local development
 
@@ -35,11 +35,15 @@ TypeScript stays on 6.0 while the TypeScript ESLint parser requires `<6.1`. ESLi
 | `/weddings/<weddingId>/created` | Membership-protected draft confirmation; active weddings redirect to dashboard |
 | `/weddings/<weddingId>` | Verifies session/membership before redirecting to dashboard |
 | `/weddings/<weddingId>/dashboard` | Verifies current session, membership, wedding state, and role; no fabricated totals |
+| `/weddings/<weddingId>/settings` | Edit wedding details, introduction and overall INR budget with conflict recovery |
+| `/weddings/<weddingId>/team` | Members, invitation history and Admin access management. **Invite teammate** opens the invitation form |
+| `/team-invitation` | Signed-out invitees start at signup or choose Sign in. Accept using the invited email |
 | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | POST through the common wrapper; logout returns 204 |
 | `/api/auth/session` | GET safe session projection; absent/invalid session returns unauthenticated |
 | `/api/auth/forgot-password` | POST `email`; generic 202 after configured preflight, uniform 503 if unavailable |
 | `/api/auth/reset-password` | POST `token`, `newPassword`; atomic consumption/password change/session invalidation, then separate sign-in |
 | `/api/weddings` | POST with an Idempotency-Key UUID; atomic draft bootstrap, 201 first creation / 200 authorised replay |
+| `/api/weddings/<weddingId>` | GET current team-visible details; PATCH allowed settings with `expectedVersion` |
 
 Each protected service checks access independently of layouts. Non-members receive 404; anonymous planning visitors go to login. Every supported API method, including OPTIONS/HEAD and unknown paths, enters the common limiter.
 
@@ -71,9 +75,13 @@ Creation request records contain IDs, canonical input fingerprints and timestamp
 
 Email and vendor discovery default to disabled. Resend, R2 and Google may remain unconfigured; credentials do not prove implemented or healthy integrations. Creating the gallery-link record does not enable guest access, expose a share link, or implement the gallery.
 
-### Password reset email
+### Account and team email
 
 Reset requests require `EMAIL_ENABLED=true`, `RESEND_API_KEY`, a plain `EMAIL_FROM` mailbox on a verified sending domain, and the exact `APP_ORIGIN`. Keep these values in the ignored local environment file. Optionally set `EMAIL_TEST_RECIPIENT` to restrict sending to that one existing account; the recovery page labels test mode without revealing the configured address. Leave email disabled until intentionally configured. No provider/domain setup or real sending was performed during implementation.
+
+Team invitations use the same settings and quota counters. Run the reviewed `npm.cmd run db:setup -- --apply` in development after enabling the team code so the team invitation and delivery indexes exist. With email disabled, members remain viewable and an Admin can revoke existing access. A team link lasts seven days. It uses a fragment kept in page memory, so if you reload or leave before accepting, reopen the original invitation. With a loopback `APP_ORIGIN`, the link only works from the machine running the local app. The integration suite uses an in-memory email transport.
+
+For a live smoke test, set `EMAIL_TEST_RECIPIENT` to an inbox you control before enabling sending. Use an isolated test database and synthetic accounts for one password reset and one team invitation. Confirm both messages arrive and both actions complete. A send-only Resend key is sufficient for sending. Domain or message lookup can be unavailable with that key, so use the test inbox or Resend dashboard to verify delivery. Provider acceptance alone does not establish inbox delivery.
 
 Links expire in 30 minutes and only the newest link remains usable. Tokens are hash-only; outgoing plain-text content exists only in request memory. Email links put the token in a fragment, which the reset page removes immediately, keeping it out of server request URLs. Reopen the original email link if the page was reloaded after removal. A successful reset consumes the token, changes the Argon2id hash, and increments `authVersion` in one transaction, invalidating all old sessions. It clears the browser cookie and never signs in automatically.
 
@@ -103,7 +111,7 @@ Onboarding integration tests also verify all five bootstrap records, concurrent 
 - `src/app/fonts`: local Newsreader/Plus Jakarta Sans assets and licences.
 - `src/lib`: server configuration, cached DB, HTTP pipeline, trusted IP selection, rate limiting, Resend adapter and shared email quota/delivery persistence.
 - `src/modules/auth`: schemas, Argon2id passwords, account/session/reset services/models, and account UI.
-- `src/modules/weddings`: authorised draft creation/read services, models, explicit projections and onboarding UI; settings/team/guest mutations remain future work.
+- `src/modules/weddings`: authorised creation, reads and settings, models, explicit projections, and wedding UI.
 - `scripts`: read-only connectivity and reviewed index setup.
 - `tests`: workflow, isolation, and concurrency verification.
 

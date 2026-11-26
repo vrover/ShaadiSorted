@@ -1,0 +1,71 @@
+.wedding {
+  color: var(--gold-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin: 0 0 1.25rem;
+}
+
+.section h2, .notice h2, .inviteDialog h2 {
+  color: var(--accent);
+  font-size: 1.75rem;
+  margin: 0 0 .5rem;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: .75rem 0;
+}
+
+.list li {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: .8rem 0;
+  overflow-wrap: anywhere;
+}
+
+.list li > div:first-child { flex: 1 1 12rem; min-width: 0; }
+.list li p { color: var(--muted); font-size: .85rem; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .9rem; }
+.notice { margin: .75rem 0 1rem; background: var(--well); padding: 1rem; border-radius: .5rem; overflow-wrap: anywhere; }
+.notice button + button { margin-inline-start: .75rem; }
+.actions button, .list button, .notice .text-link { min-height: 2.75rem; }
+
+.inviteTrigger { flex-shrink: 0; }
+
+.inviteDialog {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  overflow: auto;
+  margin: auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 1.5rem 4rem rgb(43 37 41 / .18);
+}
+
+.inviteDialog::backdrop { background: rgb(43 37 41 / .42); }
+.inviteDialog > p { margin-bottom: 1rem; }
+.inviteFields { min-width: 0; border: 0; margin: 0; padding: 0; }
+
+.inviteActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .9rem;
+}
+
+@media (max-width: 30rem) {
+  .inviteActions { flex-direction: column; align-items: stretch; }
+  .inviteActions button { justify-content: center; text-align: center; }
+}

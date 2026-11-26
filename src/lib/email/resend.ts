@@ -7,10 +7,11 @@ import { ApiError } from "../http/errors.ts";
 export type EmailSettings = { origin: string; from: string; dailyLimit: number; monthlyLimit: number; testRecipient?: string };
 export type EmailPayload = { from: string; to: string[]; subject: string; text: string };
 export type SendOutcome = { status: "SENT"; providerMessageId: string } | { status: "FAILED" | "UNKNOWN"; code: "EMAIL_REJECTED" | "EMAIL_OUTCOME_UNKNOWN" };
-export type ResetEmailTransport = {
+export type EmailTransport = {
   preflight: () => EmailSettings;
   send: (payload: EmailPayload, idempotencyKey: string) => Promise<SendOutcome>;
 };
+export type ResetEmailTransport = EmailTransport;
 
 export const resendTransport: ResetEmailTransport = {
   preflight() {
