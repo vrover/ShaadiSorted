@@ -18,7 +18,7 @@ Create a small mix of priorities, statuses, functions, assignees and deadlines. 
 
 ## 3. Complete and reopen
 
-Mark an overdue task completed. Expect Completed, no Overdue indication and increased dashboard completion count. Description, function, priority, assignee and deadline must stay unchanged. Reopen it: status becomes To do, completion count decreases and Overdue returns if the original deadline is still past. Verify both list controls and task details.
+Mark an overdue task completed. Expect Completed, no Overdue indication and increased dashboard completion count. Description, function, priority, assignee and deadline must stay unchanged. Reopen it: status becomes To do, completion count decreases and Overdue returns if the original deadline is still past. Use View details from the list to access completion/reopening controls in the details drawer.
 
 ## 4. Assignments and notifications
 
@@ -43,3 +43,7 @@ Open Delete task and cancel: task remains. Open it again and confirm: task disap
 ## 9. Small-screen check
 
 At roughly 375px, verify the navigation menu, filters, form, task cards and confirmation dialog fit without horizontal scrolling. Long titles/names/descriptions should wrap. Check that inputs and buttons are reachable by keyboard and the deletion dialog closes with Escape when idle.
+
+## Contextual function navigation
+
+Open Engagement in Functions and choose View vendors or View tasks. The matching page should open with `functionId` in the URL, the function selected in the visible filter and an applied-filter chip. Verify only records explicitly linked to Engagement appear; Wedding-wide records are excluded. Add another filter, remove just that chip, and confirm Engagement stays selected; Clear filters should show all records. Open an Edit drawer and close it with Close/Escape: the filtered list should remain. Click a function label on a list row/card or detail page to return to the corresponding Function details. Check a vendor with multiple functions: each label should navigate independently. Browser Back should return to the preceding filtered route.

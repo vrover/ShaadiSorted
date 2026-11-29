@@ -2,9 +2,10 @@
 
 import {createContext,useContext,useEffect,useMemo,useRef,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
+import Link from "next/link";
 import styles from "./form-overlay.module.css";
 
-const OverlayContext=createContext<{registerGuard:(guard:()=>boolean)=>()=>void;finish:()=>void}|null>(null);
+const OverlayContext=createContext<{registerGuard:(guard:()=>boolean)=>()=>void;finish:()=>void;close:()=>void}|null>(null);
 
 /** Presentation only: the intercepted server page still authorises its own reads. */
 export function FormOverlay({children,label,wide=false}:{children:ReactNode;label:string;wide?:boolean}){
@@ -13,6 +14,7 @@ export function FormOverlay({children,label,wide=false}:{children:ReactNode;labe
  const context=useMemo(()=>({
    registerGuard:(guard:()=>boolean)=>{canLeave.current=guard;return ()=>{canLeave.current=()=>true;};},
    finish:()=>{didSave.current=true;canLeave.current=()=>true;router.back();},
+   close:()=>{if(canLeave.current())router.back();},
  }),[router]);
  useEffect(()=>{
    const element=dialog.current,previous=document.activeElement,overflow=document.body.style.overflow;
@@ -25,6 +27,12 @@ export function FormOverlay({children,label,wide=false}:{children:ReactNode;labe
    const rect=event.currentTarget.getBoundingClientRect();
    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
  }}><div className={styles.header}><span>{label}</span><button type="button" onClick={close} aria-label={`Close ${label.toLowerCase()}`}>Close <span aria-hidden="true">×</span></button></div><div className={styles.content}>{children}</div></dialog></OverlayContext.Provider>;
+}
+
+/** Preserve the originating route and filters when used inside a drawer. */
+export function OverlayBackLink({href,children}:{href:string;children:ReactNode}){
+ const overlay=useContext(OverlayContext);
+ return overlay?<button type="button" className={`text-link ${styles.back}`} onClick={overlay.close} aria-label="Back to previous view">← Back</button>:<Link className="text-link" href={href}>{children}</Link>;
 }
 
 /** Shared by standalone and overlay forms; does not store form data outside React/the DOM. */

@@ -1,6 +1,6 @@
 # Planning form overlays — manual checks
 
-Prepared 29 November 2026. These checks cover both Tasks and Functions. No automated browser/computer-use testing has been performed. Use the configured local APP_ORIGIN (`http://127.0.0.1:3000`).
+Prepared 29 November 2026. These checks cover Tasks, Functions and Vendors. No automated browser/computer-use testing has been performed. Use the configured local APP_ORIGIN (`http://127.0.0.1:3000`).
 
 1. Open a list with a filter applied. Click Add. On desktop, expect a right-side drawer over the existing list (Functions is wider); on mobile, expect a full-screen overlay. The URL should end in `/new`. Tab/Shift+Tab should stay within the dialog, and the background should not scroll or accept clicks.
 2. Close an untouched form using Close, Escape, the backdrop on desktop, or browser Back. Expect the previous list and filters. Browser Forward should reopen the form. Open Edit from a row and from a detail page; closing should return to the originating screen.
@@ -12,3 +12,9 @@ Prepared 29 November 2026. These checks cover both Tasks and Functions. No autom
 8. Navigate to another planning destination after closing a drawer. Expect no stale overlay. Check narrow widths, long values, keyboard focus, and the long Function form's scroll/sticky Close control.
 
 Existing access restrictions still apply to direct and intercepted pages. Use only development accounts/weddings intended for testing; no email is sent by these forms.
+
+## Consistent list actions and detail drawers
+
+On each of Functions, Tasks and Vendors, verify the Actions column shows the same View details and Edit links. View details, the record title, and contextual function labels should open the relevant details in a right-side drawer on desktop/full-screen overlay on mobile. Task completion/reopening/deletion is available inside Task details; the list now has only the same two primary actions as the other lists.
+
+From a filtered list, open details, choose Edit, save a change and check the updated details. Back/Close/Escape should step back through the previous drawer/view; after returning to the list, its filters should remain. The drawer’s in-content Back control follows the same history. Unsaved edits still require confirmation. Open detail and edit URLs directly in a new tab or refresh them: expect standalone pages. Confirm destructive-action dialogs still work within the detail drawers, and navigating to another list does not leave a stale overlay.

@@ -283,17 +283,19 @@ Task creation uses `taskCreations`: wedding ID, creator ID, request UUID, canoni
 | --- | --- | --- |
 | `weddingId` | ObjectId | Required |
 | `displayName` | String | Required, 1–200; user-entered business label |
-| `category` | String | Required supported category or `OTHER` |
+| `category` | String | Required: `VENUE`, `CATERING`, `PHOTOGRAPHY`, `VIDEOGRAPHY`, `MAKEUP`, `MEHENDI`, `DECORATION`, `ENTERTAINMENT`, or `OTHER` |
 | `contactPerson` | String/null | User-entered, max 120 |
 | `phone`, `email`, `websiteUrl` | Strings/null | User-entered contact fields; bounded/validated |
 | `mapUrl` | String/null | User-entered map link or permitted reference |
 | `googlePlaceId` | String | Optional non-empty source ID; omit when not used |
-| `functionIds` | ObjectId array | Default empty; unique same-wedding IDs, bounded |
+| `functionIds` | ObjectId array | Default empty; unique same-wedding IDs, maximum 100, canonical ID ordering |
 | `status` | Enum | `SHORTLISTED`, `CONTACTED`, `BOOKED`, `CANCELLED` |
 | `internalNotes` | String | Default empty, max 4,000 |
 | `createdBy`, `updatedBy`, `version` | IDs/integer | Standard business-record fields |
 
 Only the place ID and user-authored planning information are durable by default. Google-origin display content must follow the integration's permitted retention/display rules; do not copy returned contact data into permanent user-authored fields automatically. A discovered result can be saved as a place-ID reference, with a label independently entered/confirmed from the user's own information.
+
+Vendor creation uses `vendorCreations`: wedding ID, creator ID, request UUID, canonical-input fingerprint, vendor ID and timestamp. The wedding/creator/request unique index has no TTL. Write the vendor and receipt atomically; retain minimal receipts after vendor deletion, and recheck current access on replay. No contact data or private notes are retained in receipts. Approved by the owner on 29 November 2026.
 
 Manual vendors may share a name. Source IDs, when present, are unique within a wedding, not across all weddings. No price, payment, agreement, or attachment fields exist.
 

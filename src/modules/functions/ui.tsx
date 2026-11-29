@@ -1,10 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { functionInputSchema, scheduleFromInput, scheduleInput, type FunctionDTO } from "./schemas";
 import styles from "./functions.module.css";
-import {useFormNavigation} from "@/components/forms/form-overlay";
+import {useFormNavigation,OverlayBackLink} from "@/components/forms/form-overlay";
 
 export function FunctionForm({weddingId,timezone,item}:{weddingId:string;timezone:string;item?:FunctionDTO}){
   const router=useRouter();const [pending,setPending]=useState(false);const [message,setMessage]=useState("");const [conflict,setConflict]=useState(false);const [uncertain,setUncertain]=useState(false);const [name,setName]=useState(item?.name||"");const key=useRef<string|null>(null);const submission=useRef<unknown>(null);
@@ -28,7 +27,7 @@ export function FunctionForm({weddingId,timezone,item}:{weddingId:string;timezon
     </fieldset>
     {message&&<p role="alert">{message}</p>}
     {conflict?<button type="button" className="button" onClick={()=>{router.refresh();}}>Load latest details</button>:uncertain?<><p>Check this same request again to recover its result safely.</p><button type="button" className="button" disabled={pending} onClick={()=>void send(submission.current)}>Check this request again</button></>:<button className="button" disabled={pending}>{pending?"Saving…":item?"Save changes":"Create function"}</button>}
-    <Link href={`/weddings/${weddingId}/functions`} className="text-link">Back to functions</Link>
+    <OverlayBackLink href={`/weddings/${weddingId}/functions`}>Back to functions</OverlayBackLink>
   </form>;
 }
 

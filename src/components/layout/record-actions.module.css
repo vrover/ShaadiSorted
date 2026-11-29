@@ -1,0 +1,2 @@
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.actions a { color: var(--accent); font-size: .75rem; font-weight: 600; text-underline-offset: .15em; }

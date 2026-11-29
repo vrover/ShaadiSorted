@@ -94,11 +94,15 @@ Email-dependent actions stay unavailable when Resend is unconfigured. Use a test
 | Guest preview | PRD FR-02/FR-12 require staff preview; guest APIs require active guest access. | Implement a membership-authorised read-only preview using guest-safe projections, including while unpublished, without granting guest mutation authority. |
 | Publishing validation | Required names/site settings are not an exhaustive checklist. | Proposed minimum for later approval: both names, city, wedding date, valid timezone, and supported theme; introduction/cover optional. Do not silently add a mandatory function or image. |
 
-Guest preview and publishing validation remain unapproved; resolve each before dependent implementation. Wedding, function and task creation retry retention are approved. Later creation kinds still need their own durable replay policy.
+Guest preview and publishing validation remain unapproved; resolve each before dependent implementation. Wedding, function and task creation retry retention are approved. Vendor creation was subsequently approved under the same minimal permanent-record policy on 29 November 2026. Later creation kinds still need their own durable replay policy.
 
 ## Authorised Tasks slice (29 November 2026)
 
 The owner authorised Tasks with no computer-use testing and economical focused automated checks, followed by owner-run browser flows. Implement task CRUD, completion/reopening, filters, optional current-member assignment and function links, versioned edits, relevant in-app notifications and dashboard progress/My tasks. Retain removed assignees as approved above. The owner explicitly approved permanent minimal task-creation retry receipts, following the wedding/function policy. Do not add guest emails, reminders, files or unrelated features.
+
+## Authorised manual Vendors slice (29 November 2026)
+
+The owner approved implementing the reviewed Vendor table/mobile-card and drawer forms with PRD-aligned corrections, and explicitly approved permanent minimal vendor-creation retry receipts. Implement scoped manual CRUD, supported categories/Other, optional contact/link fields, four statuses, private notes, bounded multi-function associations, visible search/filters, safe retries and versioned edits. Wedding-wide means no explicit associations. Google discovery and financial/document features remain outside this slice. Keep the requested economical validation and no computer-use testing.
 
 ## Later milestones
 

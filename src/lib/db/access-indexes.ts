@@ -96,3 +96,13 @@ export const tasksIndexPlan: typeof accessIndexPlan = [
   {collection:"taskCreations",indexes:[{name:"task_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
 ];
 accessIndexPlan.push(...tasksIndexPlan);
+
+export const vendorsIndexPlan: typeof accessIndexPlan = [
+ {collection:"vendors",indexes:[
+  {name:"vendors_wedding_page",key:{weddingId:1,_id:1}},
+  {name:"vendors_category_status",key:{weddingId:1,category:1,status:1,_id:1}},
+  {name:"vendors_functions",key:{weddingId:1,functionIds:1,_id:1}},
+ ]},
+ {collection:"vendorCreations",indexes:[{name:"vendor_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
+];
+accessIndexPlan.push(...vendorsIndexPlan);

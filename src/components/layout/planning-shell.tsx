@@ -13,11 +13,11 @@ export function PlanningShell({ name, children }: { name: string; children: Reac
   const drawer = useRef<HTMLDialogElement>(null);
   const selected = Boolean(weddingId && /^[a-f0-9]{24}$/i.test(weddingId));
   const base = `/weddings/${weddingId}`;
-  const links = [{ href: `${base}/dashboard`, label: "Dashboard" }, { href: `${base}/functions`, label: "Functions" }, { href: `${base}/tasks`, label: "Tasks" }, { href: `${base}/notifications`, label: "Notifications" }, { href: `${base}/settings`, label: "Wedding details" }, { href: `${base}/team`, label: "Wedding team" }];
+  const links = [{ href: `${base}/dashboard`, label: "Dashboard" }, { href: `${base}/functions`, label: "Functions" }, { href: `${base}/tasks`, label: "Tasks" }, { href: `${base}/vendors`, label: "Vendors" }, { href: `${base}/notifications`, label: "Notifications" }, { href: `${base}/settings`, label: "Wedding details" }, { href: `${base}/team`, label: "Wedding team" }];
   function navigation() {
     return <nav aria-label="Wedding navigation" className={styles.navigation}>
       <p className="eyebrow">Your workspace</p>
-      {links.map((link, index) => <div key={link.href}>{index === 4 && <p className={styles.group}>Settings</p>}<Link href={link.href} aria-current={pathname === link.href || ((link.label === "Functions" || link.label === "Tasks") && pathname.startsWith(`${link.href}/`)) ? "page" : undefined} onClick={() => drawer.current?.close()}>{link.label}<span aria-hidden="true">↗</span></Link></div>)}
+      {links.map((link) => <div key={link.href}>{link.label === "Wedding details" && <p className={styles.group}>Settings</p>}<Link href={link.href} aria-current={pathname === link.href || (["Functions","Tasks","Vendors"].includes(link.label) && pathname.startsWith(`${link.href}/`)) ? "page" : undefined} onClick={() => drawer.current?.close()}>{link.label}<span aria-hidden="true">↗</span></Link></div>)}
       <Link className={styles.switchLink} href="/weddings" onClick={() => drawer.current?.close()}>Switch wedding <span aria-hidden="true">↗</span></Link>
     </nav>;
   }

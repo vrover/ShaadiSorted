@@ -5,7 +5,7 @@ import {useRef,useState,type FormEvent} from "react";
 import {taskCreateSchema,taskStatus,taskPriority,statusLabels,priorityLabels,type TaskDTO,type Choice} from "./schemas";
 import {localSchedule,scheduleInput,scheduleFromInput} from "../functions/schemas";
 import styles from "./tasks.module.css";
-import {useFormNavigation} from "@/components/forms/form-overlay";
+import {useFormNavigation,OverlayBackLink} from "@/components/forms/form-overlay";
 
 type Choices={items:Choice[];nextCursor:string|null};
 export function TaskChoices({weddingId,kind,initial,value,filter=false}:{weddingId:string;kind:"members"|"functions";initial:Choices;value?:Choice;filter?:boolean}){
@@ -34,7 +34,7 @@ export function TaskForm({weddingId,timezone,item,members,functions}:{weddingId:
    {item?.assigneeInactive&&<p className={styles.warning}>This task is assigned to someone removed from the team. You can keep the assignment, choose a current teammate, or leave it unassigned.</p>}
    <label>Due date and time (optional)<input name="due" type="datetime-local" defaultValue={due?scheduleInput(due,timezone):""}/></label><p className={styles.hint}>Times in {timezone}. Leave blank for no deadline.</p>
    <div className={styles.columns}><label>Priority<select name="priority" defaultValue={item?.priority||"MEDIUM"}>{taskPriority.options.map(v=><option key={v} value={v}>{priorityLabels[v]}</option>)}</select></label><label>Status<select name="status" defaultValue={item?.status||"TODO"}>{taskStatus.options.map(v=><option key={v} value={v}>{statusLabels[v]}</option>)}</select></label></div>
- </fieldset>{message&&<p role="alert">{message}</p>}{conflict?<><p>Loading the latest details replaces your unsaved edits.</p><button type="button" className="button" onClick={()=>router.refresh()}>Load latest details</button></>:uncertain?<><p>Check the same request again to safely recover its result.</p><button type="button" className="button" disabled={busy} onClick={()=>void send(saved.current)}>Check this request again</button></>:<button className="button" disabled={busy}>{busy?"Saving…":item?"Save changes":"Create task"}</button>}<Link className="text-link" href={`/weddings/${weddingId}/tasks`}>Back to tasks</Link></form>;
+ </fieldset>{message&&<p role="alert">{message}</p>}{conflict?<><p>Loading the latest details replaces your unsaved edits.</p><button type="button" className="button" onClick={()=>router.refresh()}>Load latest details</button></>:uncertain?<><p>Check the same request again to safely recover its result.</p><button type="button" className="button" disabled={busy} onClick={()=>void send(saved.current)}>Check this request again</button></>:<button className="button" disabled={busy}>{busy?"Saving…":item?"Save changes":"Create task"}</button>}<OverlayBackLink href={`/weddings/${weddingId}/tasks`}>Back to tasks</OverlayBackLink></form>;
 }
 export function TaskActions({weddingId,item,compact=false}:{weddingId:string;item:TaskDTO;compact?:boolean}){
  const router=useRouter(),dialog=useRef<HTMLDialogElement>(null),lock=useRef(false);const [busy,setBusy]=useState(false),[error,setError]=useState("");

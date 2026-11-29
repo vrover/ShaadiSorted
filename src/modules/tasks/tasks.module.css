@@ -96,3 +96,5 @@
  .filterFooter { gap: .75rem; }
  .filters .checkbox { flex-basis: 100%; }
 }
+
+.taskTitle > span a { color: var(--accent); text-underline-offset: .15em; }

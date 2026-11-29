@@ -1,5 +1,6 @@
 import {ContinueFunctionDeletion} from "@/modules/functions/ui";
 import Link from "next/link";
+import {RecordActions} from "@/components/layout/record-actions";
 import {planningRead,AccountUnavailable} from "@/modules/auth/planning-page";
 import {listFunctions} from "@/modules/functions/service";
 import {readWeddingContext} from "@/modules/weddings/read-service";
@@ -24,7 +25,7 @@ export default async function Functions({params,searchParams}:{params:Promise<{w
        <td data-label="Schedule"><time dateTime={item.startsAt}>{startDay}<span className={styles.scheduleTime}>{time.format(new Date(item.startsAt))}</span></time>{item.endsAt&&<span className={styles.endTime}>Until <time dateTime={item.endsAt}>{date.format(new Date(item.endsAt))} · {time.format(new Date(item.endsAt))}</time></span>}</td>
        <td data-label="Venue"><span className={!item.venue.name?styles.hint:undefined}>{item.venue.name||"Venue undecided"}</span></td>
        <td data-label="Status"><span className={`${styles.badge} ${item.status==="CANCELLED"?styles.cancelled:styles.scheduled}`}>{item.status==="CANCELLED"?"Cancelled":"Scheduled"}</span></td>
-       <td data-label="Actions"><div className={styles.rowActions}><Link href={`${base}/${item.id}`}>View details</Link><Link href={`${base}/${item.id}/edit`} aria-label={`Edit ${item.name}`}>Edit</Link></div></td>
+       <td data-label="Actions"><RecordActions href={`${base}/${item.id}`} name={item.name}/></td>
      </tr>;
    })}</tbody></table></div>:<section className={`${styles.card} ${styles.empty}`}><h2>{q.status?"No matching functions":"Your celebrations start here."}</h2><p>{q.status?"Try another filter.":"Add your first function, from Mehendi to the reception."}</p>{q.status&&<Link className="text-link" href={base}>View all functions</Link>}</section>}
    {result.nextCursor&&<div className={styles.pagination}><Link className="text-link" href={`${base}?${new URLSearchParams({...q,cursor:result.nextCursor})}`}>Next functions →</Link></div>}

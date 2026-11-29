@@ -20,6 +20,8 @@ import { listFunctions, readFunction, createFunction, editFunction, deleteFuncti
 import { functionInputSchema, functionEditSchema } from "../../modules/functions/schemas.ts";
 import {listTasks,readTask,createTask,editTask,deleteTask,taskOptions} from "../../modules/tasks/service.ts";
 import {taskCreateSchema,taskPatchSchema,taskListSchema,optionQuerySchema} from "../../modules/tasks/schemas.ts";
+import {listVendors,readVendor,createVendor,editVendor,deleteVendor,vendorFunctionOptions} from "../../modules/vendors/service.ts";
+import {vendorCreateSchema,vendorPatchSchema,vendorListSchema,vendorOptionsSchema} from "../../modules/vendors/schemas.ts";
 import { errorResponse, successResponse } from "./responses.ts";
 import { readJson, requireEmptyBody, validateOrigin } from "./request-validation.ts";
 
@@ -58,6 +60,35 @@ export function createApiHandler(limit = consumeApiLimit, resets = passwordReset
         throw new ApiError(429, "API_RATE_LIMITED", "Too many requests. Please try again shortly.", true);
       }
       const url = new URL(request.url);
+      const vendorRoute=/^\/api\/weddings\/([a-f0-9]{24})\/vendors(?:\/([a-f0-9]{24}))?$/i.exec(url.pathname);
+      const vendorOptionsRoute=/^\/api\/weddings\/([a-f0-9]{24})\/vendor-options$/i.exec(url.pathname);
+      if(vendorRoute||vendorOptionsRoute){
+        const [,wid,vid]=(vendorRoute||vendorOptionsRoute)!;
+        const allowed=vendorOptionsRoute?["GET"]:vid?["GET","PATCH","DELETE"]:["GET","POST"];
+        if(!allowed.includes(request.method)){rateHeaders.Allow=allowed.join(", ");throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");}
+        const token=readSessionCookie(request);
+        if(request.method==="GET"){
+          await requireEmptyBody(request);
+          if(vendorOptionsRoute){const q=validate(vendorOptionsSchema,queryInput(url));response=successResponse(await vendorFunctionOptions(token,wid,q.cursor),{requestId});}
+          else if(vid){if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");response=successResponse(await readVendor(token,wid,vid),{requestId});}
+          else response=successResponse(await listVendors(token,wid,validate(vendorListSchema,queryInput(url))),{requestId});
+        }else{
+          validateOrigin(request);
+          if(request.method==="DELETE"){
+            await requireEmptyBody(request);
+            const q=validate(z.strictObject({expectedVersion:z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative())}),queryInput(url));
+            await deleteVendor(token,wid,vid,q.expectedVersion);
+            response=new Response(null,{status:204,headers:{"Cache-Control":"private, no-store","X-Request-Id":requestId}});
+          }else{
+            if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+            const body=await readJson(request);
+            if(vid)response=successResponse(await editVendor(token,wid,vid,validate(vendorPatchSchema,body)),{requestId});
+            else{const result=await createVendor(token,wid,validate(creationKeySchema,request.headers.get("idempotency-key")),validate(vendorCreateSchema,body));response=successResponse(result.item,{requestId,status:result.replayed?200:201});}
+          }
+        }
+        for(const [name,value]of Object.entries(rateHeaders))response.headers.set(name,value);
+        return response;
+      }
       const taskRoute=/^\/api\/weddings\/([a-f0-9]{24})\/tasks(?:\/([a-f0-9]{24}))?$/i.exec(url.pathname);
       const optionsRoute=/^\/api\/weddings\/([a-f0-9]{24})\/task-options$/i.exec(url.pathname);
       if(taskRoute||optionsRoute){

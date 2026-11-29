@@ -98,6 +98,8 @@ npm.cmd run build
 npm.cmd start -- --hostname 127.0.0.1
 ```
 
+Vendors include focused coverage in `tests/vendors.test.ts` and [owner manual flows](docs/vendors-manual-test-flows.md). Use `node --env-file=.env.local --conditions=react-server --test tests/vendors.test.ts` for an isolated no-email run. Apply the reviewed setup indexes before opening Vendors. Google discovery remains future work.
+
 Tasks include focused coverage in `tests/tasks.test.ts`. For a targeted no-email run against the isolated test configuration, use `node --env-file=.env.local --conditions=react-server --test tests/tasks.test.ts`. The reviewed `db:setup -- --apply` also creates task and permanent task-creation receipt indexes. See [Tasks manual flows](docs/tasks-manual-test-flows.md) for owner-run browser checks.
 
 Stop development before starting production on the same port. Build/typecheck/lint need no Atlas credentials. `typecheck` generates Next.js route types first. Lint is independent of build.
