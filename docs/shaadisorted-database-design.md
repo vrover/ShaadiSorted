@@ -261,7 +261,7 @@ Cancellation retains the function and response records, but excludes it from act
 | `title` | String | Required, 1–200 |
 | `description` | String | Default empty, max 4,000 |
 | `functionId` | ObjectId/null | Null means wedding-wide |
-| `assigneeId` | ObjectId/null | User with active same-wedding membership |
+| `assigneeId` | ObjectId/null | New assignments require active same-wedding membership; retain the reference after removal and derive inactive/removed presentation from current membership/account state (approved 29 November 2026) |
 | `dueAt` | Date/null | Optional due instant |
 | `priority` | Enum | `LOW`, `MEDIUM`, `HIGH`; default `MEDIUM` |
 | `status` | Enum | `TODO`, `IN_PROGRESS`, `COMPLETED`; default `TODO` |
@@ -270,6 +270,10 @@ Cancellation retains the function and response records, but excludes it from act
 | `version` | Integer | Initial 0 |
 
 Overdue is derived from `dueAt < now` and status not completed; do not store a stale `isOverdue` flag. A task is never assigned to a household or guest session. Function removal unlinks the task rather than deleting it.
+
+The approved removal policy retains task assignees and does not block membership removal or add a separate reassignment flag. Unrelated edits may preserve the existing inactive assignee; changing assignment requires a current member or null. Task projections include a safe display name and derived inactive flag after a wedding-scoped membership lookup.
+
+Task creation uses `taskCreations`: wedding ID, creator ID, request UUID, canonical input fingerprint, task ID and creation timestamp. A unique wedding/creator/request index has no TTL. Create task/receipt/required notification atomically. Retain minimal receipts after task deletion; replay checks current access and cannot recreate a missing task. This policy was explicitly approved on 29 November 2026.
 
 ### 4.9 `vendors`
 

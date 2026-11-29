@@ -1,0 +1,48 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { functionInputSchema, scheduleFromInput, scheduleInput, type FunctionDTO } from "./schemas";
+import styles from "./functions.module.css";
+import {useFormNavigation} from "@/components/forms/form-overlay";
+
+export function FunctionForm({weddingId,timezone,item}:{weddingId:string;timezone:string;item?:FunctionDTO}){
+  const router=useRouter();const [pending,setPending]=useState(false);const [message,setMessage]=useState("");const [conflict,setConflict]=useState(false);const [uncertain,setUncertain]=useState(false);const [name,setName]=useState(item?.name||"");const key=useRef<string|null>(null);const submission=useRef<unknown>(null);
+  const base=`/api/weddings/${weddingId}/functions`;
+  const navigation=useFormNavigation(pending,uncertain);
+  async function send(body:unknown){
+    if(pending)return;setPending(true);setMessage("");
+    try{const response=await fetch(item?`${base}/${item.id}`:base,{method:item?"PATCH":"POST",headers:{"Content-Type":"application/json",...(!item?{"Idempotency-Key":key.current!}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const result=await response.json();
+      if(!response.ok){setConflict(result.error?.code==="VERSION_CONFLICT");setMessage(result.error?.message||"Couldn’t save. Please try again.");if(!item && response.status>=500)setUncertain(true);return;}
+      navigation.saved(`/weddings/${weddingId}/functions/${result.data.id}`);
+    }catch{setMessage("We couldn’t confirm the save. Your input is still here.");if(!item)setUncertain(true);}finally{setPending(false);}
+  }
+  async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(conflict||uncertain||pending)return;const f=new FormData(event.currentTarget);const v=(k:string)=>String(f.get(k)||"");
+    try{const parsed=functionInputSchema.safeParse({name,startsAt:scheduleFromInput(v("start"),timezone,item?.startsAt),endsAt:v("end")?scheduleFromInput(v("end"),timezone,item?.endsAt):null,venue:{name:v("venue"),address:v("address"),mapUrl:v("mapUrl")},dressCode:v("dressCode"),guestInstructions:v("guestInstructions"),internalNotes:v("internalNotes"),streamUrl:v("streamUrl")});if(!parsed.success){setMessage(parsed.error.issues.map(i=>`${i.path.join(".")}: ${i.message}`).join(" "));return;}key.current??=crypto.randomUUID();const body=item?{...parsed.data,status:v("status"),expectedVersion:item.version}:parsed.data;submission.current=body;await send(body);}catch(error){setMessage((error as Error).message);}}
+  return <form onSubmit={save} className={styles.form} onInputCapture={navigation.markDirty} onChangeCapture={navigation.markDirty}>
+    <fieldset disabled={pending||conflict||uncertain}>
+      <section><h2>Function details</h2><label htmlFor="name">Function name *</label><input id="name" value={name} onChange={e=>setName(e.target.value)} maxLength={120} required/><div className={styles.suggestions}>{["Engagement","Mehendi","Haldi","Sangeet","Wedding","Reception"].map(s=><button type="button" key={s} onClick={()=>{setName(s);navigation.markDirty();}}>{s}</button>)}</div></section>
+      <section><h2>Schedule</h2><p>All times in {timezone}</p><div className={styles.columns}><label>Start date and time *<input name="start" type="datetime-local" required defaultValue={item?scheduleInput(item.startsAt,timezone):""}/></label><label>End date and time (optional)<input name="end" type="datetime-local" defaultValue={item?.endsAt?scheduleInput(item.endsAt,timezone):""}/></label></div><p className={styles.hint}>For overnight functions, choose the following date for the end.</p></section>
+      <section><h2>Venue</h2><label>Venue name (optional)<input name="venue" maxLength={200} defaultValue={item?.venue.name}/></label><label>Address (optional)<textarea name="address" maxLength={1000} defaultValue={item?.venue.address}/></label><label>Map link (optional HTTPS URL)<input name="mapUrl" type="url" defaultValue={item?.venue.mapUrl}/></label></section>
+      <section><h2>Additional details</h2><label>Dress code (optional)<input name="dressCode" maxLength={200} defaultValue={item?.dressCode}/></label><label>Guest instructions (optional)<textarea name="guestInstructions" maxLength={4000} defaultValue={item?.guestInstructions}/></label><label>Internal notes (optional)<textarea name="internalNotes" maxLength={4000} defaultValue={item?.internalNotes}/></label><p className={styles.hint}>Internal notes are only visible to your planning team.</p><label>Stream link (optional HTTPS URL)<input name="streamUrl" type="url" defaultValue={item?.streamUrl}/></label>{item&&<label>Status<select name="status" defaultValue={item.status}><option value="SCHEDULED">Scheduled</option><option value="CANCELLED">Cancelled</option></select></label>}</section>
+    </fieldset>
+    {message&&<p role="alert">{message}</p>}
+    {conflict?<button type="button" className="button" onClick={()=>{router.refresh();}}>Load latest details</button>:uncertain?<><p>Check this same request again to recover its result safely.</p><button type="button" className="button" disabled={pending} onClick={()=>void send(submission.current)}>Check this request again</button></>:<button className="button" disabled={pending}>{pending?"Saving…":item?"Save changes":"Create function"}</button>}
+    <Link href={`/weddings/${weddingId}/functions`} className="text-link">Back to functions</Link>
+  </form>;
+}
+
+export function FunctionActions({weddingId,item}:{weddingId:string;item:FunctionDTO}){
+  const fields={name:item.name,startsAt:item.startsAt,endsAt:item.endsAt,venue:item.venue,dressCode:item.dressCode,guestInstructions:item.guestInstructions,internalNotes:item.internalNotes,streamUrl:item.streamUrl};
+  const functionId=item.id, version=item.version;
+  const [preview,setPreview]=useState("Dependency counts not loaded yet.");
+  async function loadPreview(){setPreview("Loading linked records…");try{const r=await fetch(`/api/weddings/${weddingId}/deletions/preview?resourceType=FUNCTION&resourceId=${item.id}`);const d=await r.json();setPreview(r.ok?`${d.data.tasks} linked tasks · ${d.data.vendors} vendor associations · ${d.data.invitations} invitation/response records`:"Dependency counts unavailable; records may still be linked.");}catch{setPreview("Dependency counts unavailable; records may still be linked.");}}
+  const dialog=useRef<HTMLDialogElement>(null);const [action,setAction]=useState<"cancel"|"delete">("cancel");const [pending,setPending]=useState(false);const [error,setError]=useState("");const router=useRouter();
+  async function confirm(){if(pending)return;setPending(true);setError("");try{const base=`/api/weddings/${weddingId}/functions/${functionId}`;const response=await fetch(action==="delete"?`${base}?expectedVersion=${version}&confirm=true`:base,{method:action==="delete"?"DELETE":"PATCH",headers:{"Content-Type":"application/json"},...(action==="cancel"?{body:JSON.stringify({...fields,status:"CANCELLED",expectedVersion:version})}:{})});if(!response.ok){const r=await response.json();setError(r.error?.message||"Please try again.");return;}dialog.current?.close();router.push(`/weddings/${weddingId}/functions`);router.refresh();}catch{setError("We couldn’t confirm the result. Reopen the functions list to check before trying again.");}finally{setPending(false);}}
+  return <section className={styles.danger}><h2>Function options</h2>{item.status==="SCHEDULED"&&<button onClick={()=>{setAction("cancel");setError("");dialog.current?.showModal();}}>Cancel function</button>} <button onClick={()=>{setAction("delete");setError("");void loadPreview();dialog.current?.showModal();}}>Delete function</button><dialog ref={dialog} onCancel={e=>{if(pending)e.preventDefault();}} aria-label={action==="delete"?"Delete function":"Cancel function"}><h2>{action==="delete"?"Delete this function?":"Cancel this function?"}</h2><p>{item.name}</p><p>{action==="delete"?"This function and its RSVP records will be permanently removed. Linked tasks, vendors and albums remain, with their function associations removed. Invitations to this function will be removed.":"This function stays in your plan, but stops accepting RSVPs and is excluded from active attendance summaries. Existing records are preserved."}</p><p>No email is sent automatically.</p>{action==="delete"&&<p role="status">{preview}</p>}{error&&<p role="alert">{error}</p>}<button disabled={pending} onClick={()=>dialog.current?.close()}>Keep function</button> <button disabled={pending} onClick={()=>void confirm()}>{pending?"Working…":action==="delete"?"Delete function":"Cancel function"}</button></dialog></section>;
+}
+
+export function ContinueFunctionDeletion({weddingId,id,name}:{weddingId:string;id:string;name:string}){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState("");const router=useRouter();
+ return <article className={styles.card}><h2>{name}</h2><p>Deletion in progress. Continue to remove the remaining associations.</p><button className="button" disabled={busy} onClick={async()=>{setBusy(true);try{const r=await fetch(`/api/weddings/${weddingId}/deletions/continue`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resourceType:"FUNCTION",resourceId:id})});const data=await r.json();setMessage(r.ok?data.data.completed?"Deletion completed.":"Progress saved. Continue to finish cleanup.":data.error?.message||"Please retry.");router.refresh();}catch{setMessage("Couldn’t confirm progress. Please retry.");}finally{setBusy(false);}}}>{busy?"Working…":"Continue deletion"}</button>{message&&<p role="status">{message}</p>}</article>;
+}

@@ -1,0 +1,26 @@
+.header { min-height: 5.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.actions { display: flex; align-items: center; gap: 1.25rem; font-size: .85rem; }
+.selector { text-decoration: none; }
+.account { position: relative; }
+.account summary { cursor: pointer; padding: .65rem; list-style: none; }
+.account summary::-webkit-details-marker { display: none; }
+.popover { position: absolute; right: 0; top: 100%; z-index: 20; width: min(18rem, calc(100vw - 2rem)); display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); box-shadow: 0 .75rem 2rem #56354a14; overflow-wrap: anywhere; }
+.frame { display: grid; grid-template-columns: 15rem minmax(0, 1fr); max-width: 100rem; margin: auto; min-height: calc(100dvh - 5.5rem); }
+.sidebar { border-right: 1px solid var(--line); padding: 2rem 1rem; display: flex; flex-direction: column; }
+.navigation a { display: flex; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-radius: .5rem; text-decoration: none; font-size: .875rem; color: var(--ink); }
+.navigation a:hover { background: var(--well); }
+.navigation a[aria-current="page"] { background: var(--accent); color: var(--surface); font-weight: 600; }
+.navigation .eyebrow, .group { padding: 0 1rem; }
+.group { margin-top: 2rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.navigation .switchLink { margin-top: 2rem; border-top: 1px solid var(--line); border-radius: 0; color: var(--gold-ink); }
+.note { margin: auto 1rem 0; padding-top: 4rem; color: var(--muted); font-family: var(--font-display); font-size: 1.25rem; }
+.main { min-width: 0; width: 100%; max-width: 76rem; padding: 2.5rem clamp(1.25rem, 3vw, 3rem) 4rem; }
+.unselected { max-width: 66rem; margin: auto; }
+.menu { display: none; }
+.drawer { margin: 0; padding: 0; border: 0; width: min(21rem, 90vw); max-width: 90vw; height: 100dvh; max-height: 100dvh; background: var(--paper); color: var(--ink); }
+.drawer::backdrop { background: #2b252960; }
+.drawerContent { padding: 1.25rem; }
+.drawerHeading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.drawerHeading button, .menu { background: var(--surface); color: var(--accent); border: 1px solid var(--line); padding: .65rem; border-radius: .4rem; cursor: pointer; }
+@media (max-width: 52rem) { .frame { display: block; } .sidebar { display: none; } .menu { display: block; } .header { padding: 1rem; flex-wrap: wrap; } .actions { gap: .5rem; margin-left: auto; } .main { padding-top: 1.5rem; } }
+@media (max-width: 40rem) { .selector { display: none; } }

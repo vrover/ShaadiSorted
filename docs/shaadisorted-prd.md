@@ -154,7 +154,7 @@ Guests open the gallery through their household link or the venue QR code and up
 - Filter tasks by assignee, status, function, and due date.
 - Identify overdue tasks that are not completed.
 - Allow any admin or organiser to update a task, regardless of who created it.
-- When a member is removed, preserve their tasks and mark their assignments as needing reassignment.
+- When a member is removed, allow removal without task restrictions. Preserve their assigned tasks and display the retained assignee as removed/inactive. Admins and Organisers can reassign through normal editing; only current members can be newly assigned. Task status, priority and deadline remain unchanged. This behaviour was approved on 29 November 2026 and replaces automatic clearing/separate reassignment-state proposals.
 
 **Acceptance:** Assigning a task makes it appear in the assignee's task view and creates an in-app notification. Completing it updates dashboard progress and removes its overdue state.
 

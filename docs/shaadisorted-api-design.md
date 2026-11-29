@@ -273,7 +273,9 @@ Cancellation retains saved RSVPs but removes active prompts/counts. Uncancelling
 
 Create requires `title`; optional `description`, `functionId`, `assigneeId`, `dueAt`, `priority`, `status`. Defaults: wedding-wide/unassigned/no deadline, MEDIUM, TODO. Patch accepts these fields, not completedAt or author IDs. Status values are TODO, IN_PROGRESS, COMPLETED. The server sets/clears completedAt and derives overdue.
 
-An assignee must be an active member of this wedding, regardless of their role elsewhere. `assigneeId=me` is a supported list-filter shorthand only; mutations use a validated user ID. `functionId=none` or `assigneeId=none` is a list-filter shorthand for null. Related mutation notifications are written idempotently with the task change.
+New assignments require an active member/account of this wedding, regardless of roles elsewhere. Approved 29 November 2026: removing a member retains task assignment; DTOs display the assignee as inactive/removed, and unrelated edits may preserve that assignment. Reassignment uses the normal patch to a current member or null; removal is not blocked by tasks. `assigneeId=me` is a list-filter shorthand only; mutations use a validated user ID. `functionId=none` or `assigneeId=none` means null. Related notifications are written atomically with task changes.
+
+The implemented create endpoint requires an Idempotency-Key UUID. Minimal wedding/creator-scoped request receipts are retained indefinitely, including after deletion. Same-key/same-input replay returns 200 with the existing task; changed input is 409; deleted-task replay is unavailable. Ordinary creates return 201. Task DTOs add assigneeName, assigneeInactive and functionName from authorised scoped lookups. `GET /api/weddings/{weddingId}/task-options?kind=members|functions&cursor=...` supplies bounded current-member/function choices. The list currently uses a 25-item ID cursor, with the documented task filters; no page-number totals are invented.
 
 ## 8. Saved vendors and discovery
 

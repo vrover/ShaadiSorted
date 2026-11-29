@@ -45,6 +45,12 @@ Implement Admin invitation, explicit replacement and revocation, matching-email 
 
 ## Source direction
 
+## Authorised Functions slice (28 November 2026)
+
+The owner approved implementing the reviewed Functions screens with the recorded corrections. Implement scheduled functions, versioned edits/cancellation, confirmed bounded deletion/continuation, dashboard upcoming functions, and persistent recipient-scoped notifications for relevant schedule/venue changes and cancellation. Preserve existing task/vendor/album records when removing associations; future workflows must respect the function lifecycle.
+
+The owner explicitly approved permanent minimal function-creation request records, following wedding creation's retention policy. Scope keys to wedding/creator, retain a canonical fingerprint and function ID without form content, and recheck current access on every replay. Deleted/deleting functions cannot be resurrected. The retained record has no TTL.
+
 ```text
 src/
   app/
@@ -84,11 +90,15 @@ Email-dependent actions stay unavailable when Resend is unconfigured. Use a test
 
 | Decision | Existing mismatch/gap | Recommendation; not implemented |
 | --- | --- | --- |
-| Reassignment state | PRD FR-04 requires a removed member's tasks to be marked as needing reassignment; current database/API clear the assignee only. | Add an explicit reassignment indicator, cleared when the assignment is resolved, before the task milestone. |
+| Reassignment state — resolved 29 November 2026 | The owner rejected automatic clearing/separate needs-reassignment state. | Approved: removal is not blocked; keep the existing assignee reference and show removed/inactive status. Admins/Organisers reassign through normal task editing. |
 | Guest preview | PRD FR-02/FR-12 require staff preview; guest APIs require active guest access. | Implement a membership-authorised read-only preview using guest-safe projections, including while unpublished, without granting guest mutation authority. |
 | Publishing validation | Required names/site settings are not an exhaustive checklist. | Proposed minimum for later approval: both names, city, wedding date, valid timezone, and supported theme; introduction/cover optional. Do not silently add a mandatory function or image. |
 
-The remaining three recommendations are not approved. Resolve each before implementing its dependent behaviour. Wedding creation replay retention is now approved above; other creation kinds still need their own durable replay implementation.
+Guest preview and publishing validation remain unapproved; resolve each before dependent implementation. Wedding, function and task creation retry retention are approved. Later creation kinds still need their own durable replay policy.
+
+## Authorised Tasks slice (29 November 2026)
+
+The owner authorised Tasks with no computer-use testing and economical focused automated checks, followed by owner-run browser flows. Implement task CRUD, completion/reopening, filters, optional current-member assignment and function links, versioned edits, relevant in-app notifications and dashboard progress/My tasks. Retain removed assignees as approved above. The owner explicitly approved permanent minimal task-creation retry receipts, following the wedding/function policy. Do not add guest emails, reminders, files or unrelated features.
 
 ## Later milestones
 

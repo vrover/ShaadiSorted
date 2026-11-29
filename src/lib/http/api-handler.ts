@@ -16,6 +16,10 @@ import { updateWeddingSettings } from "../../modules/weddings/settings-service.t
 import { teamService } from "../../modules/weddings/team-service.ts";
 import { acceptTeamInviteSchema, inviteTeamSchema, memberRemovalSchema, replaceTeamInviteSchema, teamInviteListSchema, teamListSchema } from "../../modules/weddings/team-schemas.ts";
 import { ApiError } from "./errors.ts";
+import { listFunctions, readFunction, createFunction, editFunction, deleteFunction, notifications, deletionPreview, continueDeletion } from "../../modules/functions/service.ts";
+import { functionInputSchema, functionEditSchema } from "../../modules/functions/schemas.ts";
+import {listTasks,readTask,createTask,editTask,deleteTask,taskOptions} from "../../modules/tasks/service.ts";
+import {taskCreateSchema,taskPatchSchema,taskListSchema,optionQuerySchema} from "../../modules/tasks/schemas.ts";
 import { errorResponse, successResponse } from "./responses.ts";
 import { readJson, requireEmptyBody, validateOrigin } from "./request-validation.ts";
 
@@ -54,6 +58,77 @@ export function createApiHandler(limit = consumeApiLimit, resets = passwordReset
         throw new ApiError(429, "API_RATE_LIMITED", "Too many requests. Please try again shortly.", true);
       }
       const url = new URL(request.url);
+      const taskRoute=/^\/api\/weddings\/([a-f0-9]{24})\/tasks(?:\/([a-f0-9]{24}))?$/i.exec(url.pathname);
+      const optionsRoute=/^\/api\/weddings\/([a-f0-9]{24})\/task-options$/i.exec(url.pathname);
+      if(taskRoute||optionsRoute){
+        const [,wid,tid]=(taskRoute||optionsRoute)!;
+        const allowed=optionsRoute?["GET"]:tid?["GET","PATCH","DELETE"]:["GET","POST"];
+        if(!allowed.includes(request.method)){rateHeaders.Allow=allowed.join(", ");throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");}
+        const token=readSessionCookie(request);
+        if(request.method==="GET"){
+          await requireEmptyBody(request);
+          if(optionsRoute){const q=validate(optionQuerySchema,queryInput(url));response=successResponse(await taskOptions(token,wid,q.kind,q.cursor),{requestId});}
+          else if(tid){if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");response=successResponse(await readTask(token,wid,tid),{requestId});}
+          else response=successResponse(await listTasks(token,wid,validate(taskListSchema,queryInput(url))),{requestId});
+        }else{
+          validateOrigin(request);
+          if(request.method==="DELETE"){
+            await requireEmptyBody(request);
+            const q=validate(z.strictObject({expectedVersion:z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative())}),queryInput(url));
+            await deleteTask(token,wid,tid,q.expectedVersion);
+            response=new Response(null,{status:204,headers:{"Cache-Control":"private, no-store","X-Request-Id":requestId}});
+          }else{
+            if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+            const body=await readJson(request);
+            if(tid)response=successResponse(await editTask(token,wid,tid,validate(taskPatchSchema,body)),{requestId});
+            else{const result=await createTask(token,wid,validate(creationKeySchema,request.headers.get("idempotency-key")),validate(taskCreateSchema,body));response=successResponse(result.item,{requestId,status:result.replayed?200:201});}
+          }
+        }
+        for(const [name,value] of Object.entries(rateHeaders))response.headers.set(name,value);
+        return response;
+      }
+      const deletionRoute = /^\/api\/weddings\/([a-f0-9]{24})\/deletions\/(preview|continue)$/i.exec(url.pathname);
+      if (deletionRoute) {
+        const [,wid,action]=deletionRoute;
+        if(request.method!==(action==="preview"?"GET":"POST"))throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");
+        if(action==="preview")await requireEmptyBody(request);else validateOrigin(request);
+        if(action==="continue"&&url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+        const data=validate(z.strictObject({resourceType:z.literal("FUNCTION"),resourceId:z.string().regex(/^[a-f0-9]{24}$/i)}),action==="preview"?queryInput(url):await readJson(request));
+        const result=action==="preview"?await deletionPreview(readSessionCookie(request),wid,data.resourceId):await continueDeletion(readSessionCookie(request),wid,data.resourceId);
+        response=successResponse(result,{requestId,status:"completed" in result&&!result.completed?202:200});
+        for(const [name,value]of Object.entries(rateHeaders))response.headers.set(name,value);
+        return response;
+      }
+      const functionRoute = /^\/api\/weddings\/([a-f0-9]{24})\/functions(?:\/([a-f0-9]{24}))?$/i.exec(url.pathname);
+      const notificationRoute = /^\/api\/weddings\/([a-f0-9]{24})\/notifications(?:\/([a-f0-9]{24})\/read)?$/i.exec(url.pathname);
+      if (functionRoute || notificationRoute) {
+        const [, wid, fid] = (functionRoute || notificationRoute)!;
+        const allowed = notificationRoute ? fid ? ["PUT"] : ["GET"] : fid ? ["GET", "PATCH", "DELETE"] : ["GET", "POST"];
+        if (!allowed.includes(request.method)) { rateHeaders.Allow = allowed.join(", "); throw new ApiError(405,"METHOD_NOT_ALLOWED","This request method is not supported."); }
+        const token = readSessionCookie(request);
+        if (request.method !== "GET") validateOrigin(request);
+        if (notificationRoute) {
+          if (url.search) throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+          if (fid) validate(z.strictObject({read:z.literal(true)}),await readJson(request)); else await requireEmptyBody(request);
+          response = successResponse(await notifications(token,wid,fid),{requestId});
+        } else if (request.method === "GET") {
+          await requireEmptyBody(request);
+          const query=validate(z.strictObject({status:z.enum(["SCHEDULED","CANCELLED"]).optional(),cursor:z.string().max(150).optional()}),queryInput(url));
+          if (fid && url.search) throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+          response=successResponse(fid?await readFunction(token,wid,fid):await listFunctions(token,wid,query.status,query.cursor),{requestId});
+        } else if(request.method === "DELETE") {
+          await requireEmptyBody(request);
+          const query=validate(z.strictObject({expectedVersion:z.coerce.number().int().nonnegative(),confirm:z.literal("true")}),queryInput(url));
+          response=successResponse(await deleteFunction(token,wid,fid,query.expectedVersion),{requestId,status:202});
+        } else {
+          if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+          const body=await readJson(request);
+          if(fid)response=successResponse(await editFunction(token,wid,fid,validate(functionEditSchema,body)),{requestId});
+          else {const result=await createFunction(token,wid,validate(creationKeySchema,request.headers.get("idempotency-key")),validate(functionInputSchema,body));response=successResponse(result.item,{requestId,status:result.replayed?200:201});}
+        }
+        for(const [name,value] of Object.entries(rateHeaders))response.headers.set(name,value);
+        return response;
+      }
       const weddingId = /^\/api\/weddings\/([a-f0-9]{24})$/i.exec(url.pathname)?.[1];
       const teamRoute = /^\/api\/weddings\/([a-fA-F0-9]{24})\/(members|team-invitations)(?:\/([a-fA-F0-9]{24})(\/replace)?)?$/.exec(url.pathname);
       const acceptingInvite = url.pathname === "/api/team-invitations/accept";

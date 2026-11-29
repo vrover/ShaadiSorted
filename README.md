@@ -98,6 +98,8 @@ npm.cmd run build
 npm.cmd start -- --hostname 127.0.0.1
 ```
 
+Tasks include focused coverage in `tests/tasks.test.ts`. For a targeted no-email run against the isolated test configuration, use `node --env-file=.env.local --conditions=react-server --test tests/tasks.test.ts`. The reviewed `db:setup -- --apply` also creates task and permanent task-creation receipt indexes. See [Tasks manual flows](docs/tasks-manual-test-flows.md) for owner-run browser checks.
+
 Stop development before starting production on the same port. Build/typecheck/lint need no Atlas credentials. `typecheck` generates Next.js route types first. Lint is independent of build.
 
 Unit tests use Node's built-in runner. The integration suite requires `TEST_MONGODB_URI` pointing to a development/test cluster and a separate database named `shaadisorted_test` or `shaadisorted_test_<suffix>` (`TEST_MONGODB_DB`). Never use production. Without the URI it explicitly skips. It covers duplicate/concurrent registration, session rotation/expiry/revocation/account status, two-tenant roles and revoked membership, two-process counters, cookie-only credentials, and reset replacement/expiry/concurrent consumption/rollback/session invalidation/email quota settlement. Reset tests inject an in-memory transport; no Resend request or real mail is sent. Quota tests use unused future UTC periods in the isolated test database. Tests create explicit indexes and clean only uniquely identified fixtures; they never drop databases or collections. See [project status](docs/project-status.md) for checks actually run.

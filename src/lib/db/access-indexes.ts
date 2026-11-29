@@ -79,3 +79,20 @@ export async function requireAccessIndexes(db: mongo.Db, team = false) {
   }
   try { await pending; } catch (error) { cache.delete(db); throw error; }
 }
+
+export const functionsIndexPlan: typeof accessIndexPlan = [
+  {collection:"functions",indexes:[{name:"functions_schedule",key:{weddingId:1,status:1,startsAt:1,_id:1}}]},
+  {collection:"functionCreations",indexes:[{name:"function_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
+  {collection:"notifications",indexes:[{name:"notifications_recipient_page",key:{weddingId:1,recipientUserId:1,createdAt:-1,_id:-1}},{name:"notifications_dedupe_unique",key:{weddingId:1,recipientUserId:1,deduplicationKey:1},unique:true}]},
+];
+accessIndexPlan.push(...functionsIndexPlan);
+
+export const tasksIndexPlan: typeof accessIndexPlan = [
+  {collection:"tasks",indexes:[
+    {name:"tasks_wedding_page",key:{weddingId:1,_id:1}},
+    {name:"tasks_assignee_due",key:{weddingId:1,assigneeId:1,status:1,dueAt:1,_id:1}},
+    {name:"tasks_function",key:{weddingId:1,functionId:1}},
+  ]},
+  {collection:"taskCreations",indexes:[{name:"task_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
+];
+accessIndexPlan.push(...tasksIndexPlan);
