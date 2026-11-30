@@ -1,32 +1,47 @@
 "use client";
 
-import {createContext,useContext,useEffect,useMemo,useRef,type ReactNode} from "react";
-import {useRouter} from "next/navigation";
+import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef,type ReactNode} from "react";
+import {usePathname,useRouter} from "next/navigation";
 import Link from "next/link";
 import styles from "./form-overlay.module.css";
+import {overlayRouteLabel,type OverlayEntity} from "./overlay-route";
 
 const OverlayContext=createContext<{registerGuard:(guard:()=>boolean)=>()=>void;finish:()=>void;close:()=>void}|null>(null);
 
 /** Presentation only: the intercepted server page still authorises its own reads. */
 export function FormOverlay({children,label,wide=false}:{children:ReactNode;label:string;wide?:boolean}){
- const router=useRouter(),dialog=useRef<HTMLDialogElement>(null);
- const canLeave=useRef<()=>boolean>(()=>true),didSave=useRef(false);
+ const router=useRouter(),pathname=usePathname(),dialog=useRef<HTMLDialogElement>(null);
+ const canLeave=useRef<()=>boolean>(()=>true),didSave=useRef(false),previousPath=useRef(pathname);
  const context=useMemo(()=>({
    registerGuard:(guard:()=>boolean)=>{canLeave.current=guard;return ()=>{canLeave.current=()=>true;};},
    finish:()=>{didSave.current=true;canLeave.current=()=>true;router.back();},
    close:()=>{if(canLeave.current())router.back();},
  }),[router]);
- useEffect(()=>{
+ useLayoutEffect(()=>{
    const element=dialog.current,previous=document.activeElement,overflow=document.body.style.overflow;
-   element?.showModal();document.body.style.overflow="hidden";
-   return ()=>{element?.close();document.body.style.overflow=overflow;if(previous instanceof HTMLElement)previous.focus();if(didSave.current)router.refresh();};
+   if(element&&!element.open)element.showModal();document.body.style.overflow="hidden";
+   return ()=>{element?.close();document.body.style.overflow=overflow;if(previous instanceof HTMLElement)previous.focus({preventScroll:true});if(didSave.current){didSave.current=false;router.refresh();}};
  },[router]);
+ useEffect(()=>{
+   if(previousPath.current===pathname)return;
+   previousPath.current=pathname;
+   if(dialog.current)dialog.current.scrollTop=0;
+   // A saved Edit may go Back to Details without unmounting this drawer layout.
+   if(didSave.current){didSave.current=false;router.refresh();}
+ },[pathname,router]);
  function close(){if(canLeave.current())router.back();}
  return <OverlayContext.Provider value={context}><dialog ref={dialog} aria-label={label} className={`${styles.drawer} ${wide?styles.wide:""}`} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{
    if(event.target!==event.currentTarget)return;
    const rect=event.currentTarget.getBoundingClientRect();
    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
  }}><div className={styles.header}><span>{label}</span><button type="button" onClick={close} aria-label={`Close ${label.toLowerCase()}`}>Close <span aria-hidden="true">×</span></button></div><div className={styles.content}>{children}</div></dialog></OverlayContext.Provider>;
+}
+
+/** The intercepted feature layout owns one dialog across loading/details/edit. */
+export function RoutedFormOverlay({children,entity,wide=false}:{children:ReactNode;entity:OverlayEntity;wide?:boolean}){
+ const pathname=usePathname(),label=overlayRouteLabel(pathname,entity);
+ if(!label)return null;
+ return <FormOverlay label={label} wide={wide}>{children}</FormOverlay>;
 }
 
 /** Preserve the originating route and filters when used inside a drawer. */

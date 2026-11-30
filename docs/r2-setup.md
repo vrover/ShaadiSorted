@@ -1,5 +1,15 @@
 # R2 setup — 30 November 2026
 
+## Latest owner-approved shared setup
+
+**Owner completion confirmation — 30 November 2026:** before the drawer-fix source delivery, the owner confirmed both matching `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` values are saved in Vercel Production. This resolves the interrupted key-entry checkpoint below by owner confirmation; credentials were not reread or independently provider-tested. The next automatic deployment can consume the shared-bucket configuration.
+
+The owner subsequently confirmed that local and Vercel use the same MongoDB database and explicitly chose the same existing bucket, `shaadisorted-media-dev`, for both application environments. This supersedes the earlier separate-bucket target below. Local/deployed uploads, recovery, moves and deletions therefore refer to shared records and files; isolated automated tests must continue using their dedicated test database and fake storage.
+
+Cloudflare CORS was saved and verified with `https://shaadi-sorted.vercel.app` added alongside both local origins; GET/HEAD/PUT, Content-Type, ETag and 3600-second preflight caching were preserved. Public access stayed disabled. The production bucket was observed empty and was not deleted or altered.
+
+**Last observed Vercel state:** `R2_BUCKET` was saved as `shaadisorted-media-dev`, scoped to Production. Computer-use was then stopped by the user before the matching `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` pair was saved. The account ID remains the same. Both key values still need to be saved together from the matching local configuration before redeployment; do not infer completion from the saved bucket name. No deployment was triggered. This is the last observed checkpoint, not a claim about subsequent user changes. Existing object records/keys were not migrated or rewritten.
+
 ## Applied and verified in Cloudflare
 
 | Setting | Development | Production |

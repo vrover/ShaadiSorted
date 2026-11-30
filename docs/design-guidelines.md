@@ -39,6 +39,10 @@ Use dark brass for small text; the decorative brass is too light for normal text
 
 Use quiet warm-ivory shimmer shapes that follow the destination route's layout: dashboard cards, desktop table rows/mobile cards, Gallery tiles, form fields, team/notification rows and wedding-selector cards. Keep the shared navigation visible during ordinary transitions. Avoid prominent Opening/Please wait headlines, invented record values or interactive placeholder controls. Use a single visually hidden loading announcement and `aria-busy`; decorative shapes are hidden from assistive technology. Disable shimmer for reduced-motion preferences. Drawer fallbacks should preserve the destination drawer width and use a short functional header. Image errors and unavailable-storage explanations remain readable; they are not loading placeholders.
 
+Each intercepted feature layout owns one persistent drawer frame across loading, details and editing. Leaf loading states replace only the drawer body; they must not create another dialog. The shared parallel-slot loading fallback is empty so normal sidebar navigation cannot open a drawer. Preserve scrollbar space and restore focus without scrolling the underlying page.
+
+Because Next.js may retain a parallel layout, its drawer also checks the current destination pathname against the supported same-feature Add/Details/Edit/Upload shapes. Ordinary list, dashboard, settings, team and notification URLs render no drawer, even while a retained slot is loading. This is presentation gating only; every protected service still authorises access independently.
+
 ## Homepage content and interactions
 
 - Introduce the shared plan, explain the create/invite/plan journey, then show functions, tasks, vendors, the overall INR estimate, and household/guest access.

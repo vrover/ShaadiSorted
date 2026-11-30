@@ -1,4 +1,3 @@
-import { WorkspaceLoading } from "@/components/layout/workspace-loading";
-import { FormOverlay } from "@/components/forms/form-overlay";
-
-export default function Loading() { return <FormOverlay label="Details"><WorkspaceLoading variant="details" label="details" /></FormOverlay>; }
+// This slot also resolves to null on normal page navigation. Only intercepted
+// detail/edit routes should render their own drawer loading UI.
+export default function Loading() { return null; }
