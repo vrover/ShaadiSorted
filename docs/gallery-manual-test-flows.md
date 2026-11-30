@@ -1,0 +1,14 @@
+# Quick team-gallery browser flows
+
+Use `http://127.0.0.1:3000`, sign in, select a wedding and open **Gallery**. Only Admins/Organisers are included in this slice. No guest links, QR, guest uploads or emails are enabled.
+
+1. **Upload and view:** upload one small JPEG/PNG/WebP to General. Check its individual progress/result, return to Gallery and open it. Test previous/next with two photos, Close/Escape, keyboard focus and narrow-screen layout. Refresh a direct Upload URL to check the standalone fallback. No approval step should appear.
+2. **Albums:** create an album with an optional function link, edit its title and make another album the default. New/Edit should use the shared drawer pattern. Filter the grid by album, clear the filter, and use **View photos** from Function details. New uploads without an explicit album use the current default.
+3. **Move/remove:** move a photo to another album, refresh and confirm its destination. Delete a non-default album: photos must move to the default. Default-album deletion is disabled until a replacement is selected. Deleting a function detaches the album association and preserves photos.
+4. **Invalid/mixed selection:** try a supported photo together with HEIC/video or an oversized file. Show individual errors; successful uploads remain. A renamed/corrupt image must fail server validation and never appear in the gallery.
+5. **Conflict/recovery (optional):** edit the same album in two tabs, save one, then save the stale form. Check retained input and Load latest. For an interrupted upload, use the same file's Check/retry action or Gallery → Upload recovery. A finished photo must not be duplicated. Uploads do not continue after the browser closes.
+6. **Delete/cleanup:** delete a photo; it disappears immediately. The recovery section may retain cleanup until the original five-minute upload permission expires. Refresh status, then Finish cleanup. Temporary-file cleanup of a READY photo must preserve its displayed image. An expired viewing URL can be refreshed from the viewer; an expired lazy thumbnail can still be opened to fetch new access.
+
+Automated checks cover role/tenant denial, concurrent saves/completion, stale processors, request replay, quota accounting, image sanitisation and cleanup failures. Interactive visual/history/focus and mobile behaviour remain owner-verifiable; no computer-use tests were performed.
+
+Before deploying gallery code, apply the reviewed `db:setup -- --apply` indexes to the intended deployment database. Production R2 credentials/CORS are already configured separately, but the deployed gallery has not been tested or deployed by this task. Basic admission limits are conservative app safeguards, not Cloudflare billing caps. Storage dashboards, advanced controls and scheduled cleanup remain deferred.

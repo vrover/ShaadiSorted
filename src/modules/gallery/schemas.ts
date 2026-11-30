@@ -1,0 +1,20 @@
+import {z} from "zod";
+
+export const MAX_IMAGE_BYTES=5*1024*1024;
+export const MAX_IMAGE_PIXELS=32_000_000;
+export const mediaId=z.string().regex(/^[a-f0-9]{24}$/i).transform(v=>v.toLowerCase());
+export const albumCreateSchema=z.strictObject({title:z.string().trim().min(1).max(120),functionId:mediaId.nullable().default(null)});
+export const albumPatchSchema=z.strictObject({title:albumCreateSchema.shape.title.optional(),functionId:mediaId.nullable().optional(),isDefault:z.boolean().optional(),expectedVersion:z.number().int().nonnegative()});
+export const mediaPageSchema=z.strictObject({cursor:mediaId.optional()});
+export const photoListSchema=z.strictObject({cursor:mediaId.optional(),albumId:mediaId.optional(),functionId:mediaId.optional()});
+export const photoPatchSchema=z.strictObject({albumId:mediaId,expectedVersion:z.number().int().nonnegative()});
+export const uploadSchema=z.strictObject({uploadId:z.uuid(),purpose:z.literal("GALLERY").default("GALLERY"),albumId:mediaId.nullable().default(null),contentType:z.enum(["image/jpeg","image/png","image/webp"]),sizeBytes:z.number().int().positive().max(MAX_IMAGE_BYTES)});
+export type AlbumDTO={id:string;title:string;functionId:string|null;isDefault:boolean;status:"ACTIVE"|"DELETING";version:number};
+export type PhotoDTO={id:string;albumId:string;status:string;width:number|null;height:number|null;createdAt:string;version:number;thumbnailUrl:string|null;displayUrl:string|null;urlExpiresAt:string|null};
+export type PhotoPage={items:PhotoDTO[];nextCursor:string|null};
+export type ChoicePage={items:{id:string;label:string}[];nextCursor:string|null};
+export type GalleryOptions=ChoicePage&{defaultAlbum:AlbumDTO|null;storageConfigured:boolean};
+export type RecoveryItem={id:string;status:string;version:number;createdAt:string;retryAfterSeconds:number;failureCode:string|null;canFinish:boolean;uploadId:string|null};
+export type UploadStatus={uploadId:string;photoId:string;state:string;canRetryCompletion:boolean;retryAfterSeconds:number;failureCode:string|null;photo:PhotoDTO|null};
+export type UploadGrant={uploadId:string;photoId:string;status:string;upload:{method:"PUT";url:string;headers:{"Content-Type":string};expiresAt:string}|null;photo?:PhotoDTO};
+export type MediaDeletion={resourceType:"PHOTO"|"ALBUM";resourceId:string;state:string;phase:string;completed:boolean;continuationRequired:boolean;retryAfterSeconds:number;errorCode:string|null};

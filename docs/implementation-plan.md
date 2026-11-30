@@ -106,6 +106,20 @@ The owner approved implementing the reviewed Vendor table/mobile-card and drawer
 
 ## Later milestones
 
+### Authorised wedding-team Gallery slice (30 November 2026)
+
+The owner authorised gallery implementation for signed-in Admins/Organisers: album-filtered paginated photos, enlarged viewing, multiple-file upload progress/results/retry, move/delete photos and create/edit/default/delete albums with optional function associations. Guest sharing/QR, guest uploads/sessions, cover images, RSVP and publishing remain deferred. Use the reviewed Stitch grid/drawer direction with the recorded PRD corrections and current shared shell/overlays. No computer-use or extensive manual testing; use focused automated checks and short owner flows.
+
+The owner explicitly approved permanent minimal album-creation receipts, following the existing wedding/function/task/vendor/household policy. Retain IDs, canonical fingerprint and timestamp only after album deletion. Uploads use their own stable upload UUID, persisted request fingerprint and processing/cleanup metadata; retries must not create or publish duplicates.
+
+Advanced storage dashboards, provider-operation budgets and maintenance automation are deferred. Retain the basic file/pixel bounds, private object access, image validation/re-encoding, transactional admission reservations/accounting and explicit resumable cleanup required for functioning uploads. The implementation uses conservative configurable defaults of 2 GiB per deployment/database and 1 GiB per wedding. These are application admission limits, not a provider-enforced Cloudflare billing ceiling; separate environments still share account allowances. No background service, approval queue, paid storage tier or fake provider health is added.
+
+### Authorised manual Households slice (29 November 2026)
+
+The owner approved implementing the reviewed Guests screens with the recorded corrections and permanent minimal household-creation receipts. Implement manual CRUD, optional contact/group fields, explicit function eligibility, scoped search/filtering and shared table/mobile-card/detail/form drawers. No selection means invited to no functions; future functions are never included automatically. Keep eligibility writes separately versioned so contact editing cannot replace RSVP data. Creation prepares the API-specified encrypted internal household link, without exposing it or enabling guest access. Link sharing/regeneration, RSVP entry/summaries, household emails and guest sessions remain later work. Use economical focused tests and owner-run manual flows, without computer-use testing.
+
+Creation receipts contain wedding/creator/request/household IDs, fingerprint and timestamp only; retain indefinitely after deletion, with no contact snapshots or token. Replay verifies current access and household lifecycle and cannot recreate a deleted household. The owner explicitly approved this policy on 29 November 2026.
+
 1. Planning workspace: settings, functions, tasks, manual vendors, overall estimate, and derived dashboard; implement required notifications alongside their triggering mutations.
 2. Household invitations and RSVP: manual households, eligibility, revocable household capabilities, scoped guest sessions, and versioned per-function responses.
 3. Email workflow: previews, immutable delivery snapshots, quota-aware manual batches, explicit retry/reconciliation, and truthful unavailable states.

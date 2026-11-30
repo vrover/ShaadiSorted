@@ -1,6 +1,7 @@
 import { handleApiRequest } from "../../../lib/http/api-handler";
 
 export const runtime = "nodejs";
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 // Handle every supported method explicitly so implicit OPTIONS/HEAD cannot

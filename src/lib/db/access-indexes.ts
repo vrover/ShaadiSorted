@@ -106,3 +106,22 @@ export const vendorsIndexPlan: typeof accessIndexPlan = [
  {collection:"vendorCreations",indexes:[{name:"vendor_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
 ];
 accessIndexPlan.push(...vendorsIndexPlan);
+
+export const householdsIndexPlan: typeof accessIndexPlan = [
+ {collection:"households",indexes:[{name:"households_wedding_page",key:{weddingId:1,status:1,_id:1}},{name:"households_group_page",key:{weddingId:1,status:1,group:1,_id:1}}]},
+ {collection:"householdFunctions",indexes:[{name:"household_function_unique",key:{weddingId:1,householdId:1,functionId:1},unique:true},{name:"household_invited",key:{weddingId:1,householdId:1,invited:1}},{name:"function_households",key:{weddingId:1,functionId:1,invited:1,householdId:1}}]},
+ {collection:"householdCreations",indexes:[{name:"household_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
+ {collection:"guestLinks",indexes:[{name:"guest_links_active_household_unique",key:{weddingId:1,householdId:1},unique:true,partialFilterExpression:{scope:"HOUSEHOLD",status:"ACTIVE"}}]},
+];
+accessIndexPlan.push(...householdsIndexPlan);
+
+export const galleryIndexPlan: typeof accessIndexPlan = [
+ {collection:"albums",indexes:[{name:"albums_wedding_page",key:{weddingId:1,status:1,_id:1}}]},
+ {collection:"albumCreations",indexes:[{name:"album_creations_request_unique",key:{weddingId:1,createdBy:1,requestId:1},unique:true}]},
+ {collection:"photos",indexes:[
+  {name:"photos_upload_unique",key:{weddingId:1,uploadId:1},unique:true},
+  {name:"photos_gallery_page",key:{weddingId:1,status:1,_id:-1}},
+  {name:"photos_album_page",key:{weddingId:1,albumId:1,status:1,_id:-1}},
+ ]},
+];
+accessIndexPlan.push(...galleryIndexPlan);

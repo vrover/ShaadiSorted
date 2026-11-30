@@ -125,6 +125,12 @@ The wrapper applies the shared fixed-window limit (initially 300 requests per 60
 
 ## Design references
 
+Wedding-team **Gallery** provides album-filtered photos, enlarged viewing, direct private R2 uploads, move/delete, album management and explicit upload/cleanup recovery. Guest sharing/QR, guest uploads, cover photos and storage dashboards remain deferred. See [quick gallery flows](docs/gallery-manual-test-flows.md) and [R2 setup](docs/r2-setup.md). Apply reviewed photo/album indexes before using the feature. `R2_TOTAL_MEDIA_LIMIT_BYTES` defaults to 2 GiB per deployment/database; `WEDDING_MEDIA_LIMIT_BYTES` defaults to 1 GiB. These are conservative admission bounds, not provider spending caps.
+
+Focused gallery verification: `node --env-file-if-exists=.env.local --conditions=react-server --test tests/gallery.test.ts` uses the isolated TEST_MONGODB_URI with simulated storage and sends no emails. The opt-in `tests/gallery.r2.test.ts` requires RUN_LIVE_R2_SMOKE=true and the exact dedicated development bucket; it transfers one tiny synthetic image and removes its three objects. It is intentionally excluded from routine integration runs. On cleanup failure, its ignored `.env.gallery-smoke.local` manifest retains only the synthetic object keys for explicit recovery.
+
+Manual Guests/household management is available from the wedding navigation. It includes explicit function invitations, optional contacts/groups, versioned edits and safe creation retries; RSVP entry, sharing and household emails remain future work. See [manual household flows](docs/households-manual-test-flows.md). Apply reviewed indexes with `npm.cmd run db:setup -- --apply` on the intended development database before using the feature. Focused isolated verification: `node --env-file-if-exists=.env.local --conditions=react-server --test tests/households.test.ts` (requires TEST_MONGODB_URI; sends no emails).
+
 - [PRD v1.5](docs/shaadisorted-prd.md)
 - [System design v1.3](docs/shaadisorted-system-design.md)
 - [Database design v1.2](docs/shaadisorted-database-design.md)

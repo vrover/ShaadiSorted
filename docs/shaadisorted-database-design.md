@@ -322,6 +322,10 @@ Do not store individual attendees, dietary preferences, or an assumed household 
 
 ### 4.11 `householdFunctions`
 
+**Implemented manual slice (29 November 2026):** `householdCreations` permanently retains only `_id`, weddingId, createdBy, requestId, fingerprint, householdId and createdAt, with a unique wedding/creator/request index and no TTL. This is owner-approved replay metadata; deletion never resurrects the household. Household creation atomically creates its internal encrypted link and initial eligibility records. There is no sharing or guest endpoint in this slice.
+
+Runtime indexes cover household wedding/status/ID and group pagination; unique household/function pairs; invited pairs by household/function; creation receipts; and one active HOUSEHOLD link per wedding/household. Existing global guest-token hash uniqueness remains required by bootstrap. Pages contain 25 households; function/group choices contain 50. A household can currently have up to 100 explicit invited functions. Eligibility writes and function-deletion cleanup also increment the household form version, while eligibility still has its own independent expectedVersion. Contact-only patches preserve response records. Uninvite retains response history; reinvite resets it. Deletion marks DELETING, revokes links and removes encrypted credentials immediately, then cleans at most 100 eligibility records per continuation before removing the household. Revoked hash records and minimal creation receipts remain; unrelated planning records remain intact. Sending/unknown deliveries or unsettled quota reservations block final cleanup for reconciliation.
+
 **Scope:** Wedding-owned invitation eligibility and current RSVP.
 
 | Field | Type | Requirement/default |
@@ -395,6 +399,14 @@ The snapshot is convenience, not independent authority. Every request validates 
 Create an initial General album with the wedding. Allow basic custom/function albums. Album titles are not access-control boundaries. Removing a function detaches its album's function reference; it does not silently delete wedding photos. Album deletion moves gallery photos to the default album in controlled chunks before removing the album. Block deletion of the default album unless another album is first designated atomically.
 
 ### 4.15 `photos`
+
+**Implemented team-gallery slice (30 November 2026):** photo records use the USER uploader discriminator, schemaVersion 1, stable upload UUID/request fingerprint, storage-identity hash, private pendingKey/displayKey/thumbKey fields, and an `attempts` array of fenced processing attempts. Attempt output keys include a fresh claim UUID under the photo prefix. Persist their keys before writing objects; stale processors cannot overwrite another attempt's published outputs. Processing/cleanup leases last 120 seconds; there are at most three output attempts. No image bytes, original filenames or EXIF are stored in MongoDB.
+
+The initial conservative reservation is 20 MiB: up to 5 MiB of input plus three output-attempt allowances of up to 5 MiB each. READY settlement counts the pending input, actual published bytes and conservative allowances for any uncertain prior attempts. The global `providerUsage` record `_id:r2:media` and wedding mediaUsage move reserved/stored bytes together in short transactions; quota changes are conditional and cannot release bytes twice. Default admission bounds are 2 GiB per deployment/database and 1 GiB per wedding (also respecting the wedding's stored limit). The two deployment budgets are not an account-wide R2 meter or a billing guarantee.
+
+Cleanup never removes a pending object until its five-minute PUT permission expires. READY temporary-file cleanup and confirmed DELETING photo cleanup are explicitly resumed; failed provider removal retains keys/accounting. Completed photo deletion leaves a DELETED operational tombstone containing replay/cleanup identity and original request metadata, with no image data or viewing URL. No TTL removes upload metadata or unfinished cleanup. A storage-identity mismatch fails closed instead of signing/deleting keys in a different configured bucket. Previously issued private view URLs can last until their short expiry.
+
+Albums now have permanent `albumCreations` receipts with only `_id`, weddingId, createdBy, requestId, fingerprint, albumId and createdAt (owner-approved), unique by wedding/creator/request and without TTL. Setting a new default updates the old/new album flags atomically. Non-default album deletion marks DELETING and moves up to 100 photo records to the current default per continuation, preserving photos and pending-upload identities. Function deletion only detaches album.functionId and increments its version. Explicit setup adds album pagination, permanent receipt, unique wedding/upload and bounded gallery/album photo indexes; runtime only verifies them.
 
 **Scope:** Wedding-owned media and upload processing metadata. R2 holds the files.
 

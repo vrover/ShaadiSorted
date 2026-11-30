@@ -22,6 +22,10 @@ import {listTasks,readTask,createTask,editTask,deleteTask,taskOptions} from "../
 import {taskCreateSchema,taskPatchSchema,taskListSchema,optionQuerySchema} from "../../modules/tasks/schemas.ts";
 import {listVendors,readVendor,createVendor,editVendor,deleteVendor,vendorFunctionOptions} from "../../modules/vendors/service.ts";
 import {vendorCreateSchema,vendorPatchSchema,vendorListSchema,vendorOptionsSchema} from "../../modules/vendors/schemas.ts";
+import {listHouseholds,readHousehold,createHousehold,editHousehold,setHouseholdInvitation,householdOptions,deleteHousehold,continueHouseholdDeletion,householdDeletionPreview} from "../../modules/households/service.ts";
+import {householdCreateSchema,householdPatchSchema,householdListSchema,householdOptionsSchema,eligibilitySchema} from "../../modules/households/schemas.ts";
+import {gallery} from "../../modules/gallery/service.ts";
+import {albumCreateSchema,albumPatchSchema,mediaId,mediaPageSchema,photoListSchema,photoPatchSchema,uploadSchema} from "../../modules/gallery/schemas.ts";
 import { errorResponse, successResponse } from "./responses.ts";
 import { readJson, requireEmptyBody, validateOrigin } from "./request-validation.ts";
 
@@ -60,6 +64,64 @@ export function createApiHandler(limit = consumeApiLimit, resets = passwordReset
         throw new ApiError(429, "API_RATE_LIMITED", "Too many requests. Please try again shortly.", true);
       }
       const url = new URL(request.url);
+      const mediaRoute=/^\/api\/weddings\/([a-f0-9]{24})\/(albums|photos|uploads|gallery-options|gallery-recovery)(?:\/([a-z0-9-]+))?(?:\/(complete|cleanup))?$/i.exec(url.pathname);
+      if(mediaRoute){
+        const [,wid,kind,id,action]=mediaRoute,token=readSessionCookie(request);
+        if((action&&!(kind==="uploads"&&action==="complete"||kind==="photos"&&action==="cleanup"))||(["gallery-options","gallery-recovery"].includes(kind)&&(id||action)))throw new ApiError(404,"RESOURCE_NOT_FOUND","Route not found.");
+        if(id)validate(kind==="uploads"?z.uuid():mediaId,id);
+        const allowed=kind==="gallery-options"||kind==="gallery-recovery"?["GET"]:action?["POST"]:kind==="uploads"?(id?["GET"]:["POST"]):id?["GET","PATCH","DELETE"]:kind==="albums"?["GET","POST"]:["GET"];
+        if(!allowed.includes(request.method)){rateHeaders.Allow=allowed.join(", ");throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");}
+        if(request.method==="GET"){
+          await requireEmptyBody(request);
+          if(kind==="gallery-options"){const q=validate(z.strictObject({kind:z.enum(["albums","functions"]),cursor:mediaId.optional()}),queryInput(url));response=successResponse(await gallery.options(token,wid,q.kind,q.cursor),{requestId});}
+          else if(kind==="gallery-recovery"){if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");response=successResponse(await gallery.recovery(token,wid),{requestId});}
+          else if(id){if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");response=successResponse(kind==="albums"?await gallery.readAlbum(token,wid,id):kind==="photos"?await gallery.readPhoto(token,wid,id):await gallery.uploadStatus(token,wid,id),{requestId});}
+          else response=successResponse(kind==="albums"?await gallery.listAlbums(token,wid,validate(mediaPageSchema,queryInput(url)).cursor):await gallery.listPhotos(token,wid,validate(photoListSchema,queryInput(url))),{requestId});
+        }else{
+          validateOrigin(request);
+          if(request.method==="DELETE"){
+            await requireEmptyBody(request);const q=validate(z.strictObject({expectedVersion:z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),confirm:z.literal("true")}),queryInput(url));
+            const result=kind==="albums"?await gallery.deleteAlbum(token,wid,id,q.expectedVersion):await gallery.deletePhoto(token,wid,id,q.expectedVersion);response=successResponse(result,{requestId,status:result.completed?200:202});
+          }else{
+            if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");const body=await readJson(request);
+            if(action){validate(z.strictObject({}),body);if(action==="complete"){const result=await gallery.complete(token,wid,id);if(!result.completed)rateHeaders["Retry-After"]=String("retryAfterSeconds" in result.item?Math.max(1,result.item.retryAfterSeconds):2);response=successResponse(result.item,{requestId,status:result.completed?200:202});}else{const result=await gallery.cleanupPhoto(token,wid,id);response=successResponse(result,{requestId,status:result.completed?200:202});}}
+            else if(request.method==="PATCH")response=successResponse(kind==="albums"?await gallery.editAlbum(token,wid,id,validate(albumPatchSchema,body)):await gallery.movePhoto(token,wid,id,validate(photoPatchSchema,body)),{requestId});
+            else if(kind==="albums"){const result=await gallery.createAlbum(token,wid,validate(creationKeySchema,request.headers.get("idempotency-key")),validate(albumCreateSchema,body));response=successResponse(result.item,{requestId,status:result.replayed?200:201});}
+            else {const result=await gallery.initiate(token,wid,validate(uploadSchema,body));const {replayed,...data}=result;response=successResponse(data,{requestId,status:replayed?200:201});}
+          }
+        }
+        for(const [name,value]of Object.entries(rateHeaders))response.headers.set(name,value);return response;
+      }
+      const householdRoute=/^\/api\/weddings\/([a-f0-9]{24})\/households(?:\/([a-f0-9]{24}))?(?:\/functions\/([a-f0-9]{24}))?$/i.exec(url.pathname);
+      const householdOptionsRoute=/^\/api\/weddings\/([a-f0-9]{24})\/household-options$/i.exec(url.pathname);
+      if(householdRoute||householdOptionsRoute){
+        const [,wid,hid,fid]=(householdRoute||householdOptionsRoute)!;
+        if(fid&&!hid)throw new ApiError(404,"RESOURCE_NOT_FOUND","Household not found.");
+        const allowed=householdOptionsRoute?["GET"]:fid?["PUT"]:hid?["GET","PATCH","DELETE"]:["GET","POST"];
+        if(!allowed.includes(request.method)){rateHeaders.Allow=allowed.join(", ");throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");}
+        const token=readSessionCookie(request);
+        if(request.method==="GET"){
+          await requireEmptyBody(request);
+          if(householdOptionsRoute){const q=validate(householdOptionsSchema,queryInput(url));response=successResponse(await householdOptions(token,wid,q.kind,q.cursor,q.householdId),{requestId});}
+          else if(hid){if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");response=successResponse(await readHousehold(token,wid,hid),{requestId});}
+          else response=successResponse(await listHouseholds(token,wid,validate(householdListSchema,queryInput(url))),{requestId});
+        }else{
+          validateOrigin(request);
+          if(request.method==="DELETE"){
+            await requireEmptyBody(request);
+            const q=validate(z.strictObject({expectedVersion:z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),confirm:z.literal("true")}),queryInput(url));
+            const result=await deleteHousehold(token,wid,hid,q.expectedVersion);response=successResponse(result,{requestId,status:result.completed?200:202});
+          }else{
+            if(url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
+            const body=await readJson(request);
+            if(fid){const result=await setHouseholdInvitation(token,wid,hid,fid,validate(eligibilitySchema,body));response=successResponse(result.item,{requestId,status:result.created?201:200});}
+            else if(hid)response=successResponse(await editHousehold(token,wid,hid,validate(householdPatchSchema,body)),{requestId});
+            else{const result=await createHousehold(token,wid,validate(creationKeySchema,request.headers.get("idempotency-key")),validate(householdCreateSchema,body));response=successResponse(result.item,{requestId,status:result.replayed?200:201});}
+          }
+        }
+        for(const [name,value]of Object.entries(rateHeaders))response.headers.set(name,value);
+        return response;
+      }
       const vendorRoute=/^\/api\/weddings\/([a-f0-9]{24})\/vendors(?:\/([a-f0-9]{24}))?$/i.exec(url.pathname);
       const vendorOptionsRoute=/^\/api\/weddings\/([a-f0-9]{24})\/vendor-options$/i.exec(url.pathname);
       if(vendorRoute||vendorOptionsRoute){
@@ -124,8 +186,8 @@ export function createApiHandler(limit = consumeApiLimit, resets = passwordReset
         if(request.method!==(action==="preview"?"GET":"POST"))throw new ApiError(405,"METHOD_NOT_ALLOWED","Unsupported method.");
         if(action==="preview")await requireEmptyBody(request);else validateOrigin(request);
         if(action==="continue"&&url.search)throw new ApiError(422,"VALIDATION_FAILED","Unsupported query.");
-        const data=validate(z.strictObject({resourceType:z.literal("FUNCTION"),resourceId:z.string().regex(/^[a-f0-9]{24}$/i)}),action==="preview"?queryInput(url):await readJson(request));
-        const result=action==="preview"?await deletionPreview(readSessionCookie(request),wid,data.resourceId):await continueDeletion(readSessionCookie(request),wid,data.resourceId);
+        const data=validate(z.strictObject({resourceType:z.enum(["FUNCTION","HOUSEHOLD","PHOTO","ALBUM"]),resourceId:z.string().regex(/^[a-f0-9]{24}$/i)}),action==="preview"?queryInput(url):await readJson(request));
+        const result=data.resourceType==="ALBUM"||data.resourceType==="PHOTO"?(action==="preview"?await gallery.deletionPreview(readSessionCookie(request),wid,data.resourceType,data.resourceId):data.resourceType==="ALBUM"?await gallery.continueAlbumDeletion(readSessionCookie(request),wid,data.resourceId):await gallery.cleanupPhoto(readSessionCookie(request),wid,data.resourceId)):data.resourceType==="HOUSEHOLD"?(action==="preview"?await householdDeletionPreview(readSessionCookie(request),wid,data.resourceId):await continueHouseholdDeletion(readSessionCookie(request),wid,data.resourceId)):(action==="preview"?await deletionPreview(readSessionCookie(request),wid,data.resourceId):await continueDeletion(readSessionCookie(request),wid,data.resourceId));
         response=successResponse(result,{requestId,status:"completed" in result&&!result.completed?202:200});
         for(const [name,value]of Object.entries(rateHeaders))response.headers.set(name,value);
         return response;
