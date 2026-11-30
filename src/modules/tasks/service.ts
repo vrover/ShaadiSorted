@@ -1,7 +1,8 @@
 import "server-only";
+import {requireFeatureIndexes} from "../../lib/db/feature-indexes.ts";
 import mongoose, {Types, type ClientSession, type mongo} from "mongoose";
 import {createHash} from "node:crypto";
-import {accessDatabase,databaseOperation,unavailable} from "../../lib/db/access.ts";
+import {accessDatabase,databaseOperation} from "../../lib/db/access.ts";
 import {tasksIndexPlan,functionsIndexPlan} from "../../lib/db/access-indexes.ts";
 import {ApiError} from "../../lib/http/errors.ts";
 import {readWeddingContext} from "../weddings/read-service.ts";
@@ -19,7 +20,7 @@ function fields(r:TaskRecord):TaskInput{return {title:r.title,description:r.desc
 function stored(data:TaskInput){return {...data,functionId:data.functionId?oid(data.functionId):null,assigneeId:data.assigneeId?oid(data.assigneeId):null,dueAt:data.dueAt?new Date(data.dueAt):null};}
 async function context(token:string|undefined,weddingId:string){
   const c=await readWeddingContext(token,weddingId),db=await accessDatabase();
-  await databaseOperation(async()=>{for(const plan of [...tasksIndexPlan,...functionsIndexPlan.filter(p=>p.collection!=="functionCreations")]){const indexes=await db.collection(plan.collection).indexes();if(plan.collection==="taskCreations"&&indexes.some(i=>i.expireAfterSeconds!==undefined))throw unavailable();for(const expected of plan.indexes)if(!indexes.some(i=>JSON.stringify(i.key)===JSON.stringify(expected.key)&&(!expected.unique||i.unique)&&!i.sparse&&i.expireAfterSeconds===undefined))throw unavailable();}});
+  await databaseOperation(()=>requireFeatureIndexes(db,[...tasksIndexPlan,...functionsIndexPlan.filter(p=>p.collection!=="functionCreations")],["taskCreations"]));
   return {...c,db,wid:oid(weddingId),uid:oid(c.user.id)};
 }
 type Context=Awaited<ReturnType<typeof context>>;

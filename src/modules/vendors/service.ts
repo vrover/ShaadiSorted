@@ -1,7 +1,8 @@
 import "server-only";
+import {requireFeatureIndexes} from "../../lib/db/feature-indexes.ts";
 import mongoose,{Types,type ClientSession,type mongo} from "mongoose";
 import {createHash} from "node:crypto";
-import {accessDatabase,databaseOperation,unavailable} from "../../lib/db/access.ts";
+import {accessDatabase,databaseOperation} from "../../lib/db/access.ts";
 import {vendorsIndexPlan} from "../../lib/db/access-indexes.ts";
 import {ApiError} from "../../lib/http/errors.ts";
 import {readWeddingContext} from "../weddings/read-service.ts";
@@ -16,7 +17,7 @@ function fields(r:VendorRecord):VendorInput{return {displayName:r.displayName,ca
 function stored(data:VendorInput){return {...data,functionIds:data.functionIds.map(oid)};}
 async function context(token:string|undefined,weddingId:string){
  const c=await readWeddingContext(token,weddingId),db=await accessDatabase();
- await databaseOperation(async()=>{for(const plan of vendorsIndexPlan){const indexes=await db.collection(plan.collection).indexes();if(plan.collection==="vendorCreations"&&indexes.some(i=>i.expireAfterSeconds!==undefined))throw unavailable();for(const expected of plan.indexes)if(!indexes.some(i=>JSON.stringify(i.key)===JSON.stringify(expected.key)&&(!expected.unique||i.unique)&&!i.sparse&&!i.partialFilterExpression&&i.expireAfterSeconds===undefined))throw unavailable();}});
+ await databaseOperation(()=>requireFeatureIndexes(db,vendorsIndexPlan,["vendorCreations"]));
  return {...c,db,wid:oid(weddingId),uid:oid(c.user.id)};
 }
 type Context=Awaited<ReturnType<typeof context>>;

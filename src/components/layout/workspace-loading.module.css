@@ -1,0 +1,55 @@
+.loading { width: 100%; padding-top: .2rem; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shape { position: relative; overflow: hidden; height: .8rem; max-width: 100%; border-radius: .25rem; background: var(--well); }
+.shape::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 15%, #fffdf970 50%, transparent 85%); transform: translateX(-100%); animation: shimmer 2.2s ease-in-out infinite; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.75rem; }
+.headingCopy { display: grid; gap: .9rem; flex: 1; min-width: 0; }
+.smallLine { height: .6rem; }
+.title { height: 2.5rem; margin: .3rem 0; border-radius: .4rem; }
+.button, .input { height: 2.8rem; border-radius: .45rem; }
+.heading > .button { flex-shrink: 0; }
+.toolbar { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: 1rem; margin-bottom: 1.25rem; border: 1px solid var(--line); border-radius: .65rem; }
+.toolbar .search { height: 2.8rem; max-width: 22rem; flex: 1 1 12rem; border-radius: .4rem; }
+.table { border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.tableHeader, .tableRow { display: grid; align-items: center; gap: 1.3rem; padding: 1rem; }
+.tableHeader { background: var(--surface); min-height: 3rem; }
+.tableRow { border-top: 1px solid var(--line); min-height: 5.5rem; }
+.cell { display: grid; gap: .65rem; min-width: 0; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.dashboard .card:last-child { grid-column: 1 / -1; }
+.card, .detailCard { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: .75rem; }
+.cardTitle { height: 1.4rem; border-radius: .3rem; }
+.card > .button { margin-top: .5rem; }
+.weddings .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.weddings .card { min-height: 17rem; }
+.gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.gallery .photo { aspect-ratio: 1; height: auto; border-radius: .6rem; }
+.form { display: grid; gap: 1.5rem; max-width: 52rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.field { display: grid; gap: .6rem; }
+.textarea { height: 7rem; border-radius: .45rem; }
+.formActions { display: flex; align-items: center; gap: 1.5rem; }
+.form .dropzone { height: 13rem; border-radius: .65rem; }
+.activity { display: grid; gap: .8rem; }
+.activityRow { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .65rem; }
+.activityCopy { display: grid; gap: .8rem; flex: 1; min-width: 0; }
+.avatar { height: 2.5rem; border-radius: 50%; flex-shrink: 0; }
+.pill { height: 1.65rem; border-radius: 1rem; flex-shrink: 0; }
+.sectionHeading { margin: 2rem 0 1rem; }
+.details { display: grid; gap: 1.25rem; max-width: 55rem; }
+.overview { display: grid; gap: 1.25rem; max-width: 36rem; padding-top: 1rem; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@media (max-width: 65rem) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+  .heading { align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+  .headingCopy { flex-basis: 100%; }
+  .title { height: 2rem; }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .table { border: 0; }
+  .tableHeader { display: none; }
+  .tableRow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-bottom: .8rem; border: 1px solid var(--line); border-radius: .65rem; gap: 1.2rem; }
+  .cell:first-child { grid-column: 1 / -1; }
+  .fields, .cards, .weddings .cards { grid-template-columns: 1fr; }
+  .card, .detailCard { padding: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) { .shape::after { animation: none; display: none; } }

@@ -28,6 +28,7 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     return cache.connection;
   }
 
+  const startedAt = performance.now();
   const pending = (cache.promise ??= mongoose.connect(config.MONGODB_URI, {
     dbName: config.MONGODB_DB,
     autoIndex: false,
@@ -38,6 +39,14 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000,
     socketTimeoutMS: 10000,
+  }).then((connection) => {
+    // One event per newly opened Vercel connection; never log URI, hosts or credentials.
+    if (process.env.VERCEL === "1") console.info("shaadisorted.database.ready", {
+      database: connection.connection.name,
+      region: process.env.VERCEL_REGION ?? "unknown",
+      connectionMs: Math.round(performance.now() - startedAt),
+    });
+    return connection;
   }));
 
   try {

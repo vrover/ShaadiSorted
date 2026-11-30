@@ -35,6 +35,10 @@ Use dark brass for small text; the decorative brass is too light for normal text
 - Pair the headline with an explanatory planner illustration on desktop. Stack sections on mobile; provide a compact navigation menu and wrap long copy without horizontal scrolling.
 - Preserve readable content and all navigation at narrow widths and enlarged text. Respect reduced-motion preferences.
 
+## Loading presentation
+
+Use quiet warm-ivory shimmer shapes that follow the destination route's layout: dashboard cards, desktop table rows/mobile cards, Gallery tiles, form fields, team/notification rows and wedding-selector cards. Keep the shared navigation visible during ordinary transitions. Avoid prominent Opening/Please wait headlines, invented record values or interactive placeholder controls. Use a single visually hidden loading announcement and `aria-busy`; decorative shapes are hidden from assistive technology. Disable shimmer for reduced-motion preferences. Drawer fallbacks should preserve the destination drawer width and use a short functional header. Image errors and unavailable-storage explanations remain readable; they are not loading placeholders.
+
 ## Homepage content and interactions
 
 - Introduce the shared plan, explain the create/invite/plan journey, then show functions, tasks, vendors, the overall INR estimate, and household/guest access.

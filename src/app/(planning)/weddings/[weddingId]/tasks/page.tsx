@@ -12,7 +12,7 @@ export default async function Tasks({params,searchParams}:{params:Promise<{weddi
  const {weddingId}=await params,raw=await searchParams;
  const c=await planningRead(t=>readWeddingContext(t,weddingId));if(!c)return <AccountUnavailable/>;
  const parsed=taskListSchema.safeParse(raw);if(!parsed.success)return <><h1>Check your filters</h1><p>Choose valid filter values and a date range whose end follows its start.</p><Link href={`/weddings/${weddingId}/tasks`}>Clear filters</Link></>;
- const q=parsed.data,result=await planningRead(t=>listTasks(t,weddingId,q)),members=await planningRead(t=>taskOptions(t,weddingId,"members")),functions=await planningRead(t=>taskOptions(t,weddingId,"functions"));if(!result||!members||!functions)return <AccountUnavailable/>;
+ const q=parsed.data,[result,members,functions]=await Promise.all([planningRead(t=>listTasks(t,weddingId,q)),planningRead(t=>taskOptions(t,weddingId,"members")),planningRead(t=>taskOptions(t,weddingId,"functions"))]);if(!result||!members||!functions)return <AccountUnavailable/>;
  const base=`/weddings/${weddingId}/tasks`;
  const href=(query:TaskQuery)=>`${base}?${new URLSearchParams(Object.fromEntries(Object.entries(query).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)])))}`;
  const date=new Intl.DateTimeFormat("en-IN",{timeZone:c.wedding.timezone,dateStyle:"medium",timeStyle:"short"});

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { createHash, randomBytes } from "node:crypto";
 
@@ -45,7 +46,8 @@ export async function login(input: LoginInput, previousToken?: string) {
   });
 }
 
-export async function inspectSession(token?: string, now = new Date()) {
+// React deduplicates only within one server render; API calls always recheck.
+export const inspectSession = cache(async function inspectSession(token?: string, now = new Date()) {
   if (!validToken(token)) return null;
   await accessDatabase();
   return databaseOperation(async () => {
@@ -55,7 +57,7 @@ export async function inspectSession(token?: string, now = new Date()) {
     if (!user) return null;
     return { user: projectUser(user), expiresAt: session.expiresAt.toISOString() };
   });
-}
+});
 
 export async function logout(token?: string) {
   if (!validToken(token)) return;

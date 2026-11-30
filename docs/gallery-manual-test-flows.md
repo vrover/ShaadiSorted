@@ -11,4 +11,13 @@ Use `http://127.0.0.1:3000`, sign in, select a wedding and open **Gallery**. Onl
 
 Automated checks cover role/tenant denial, concurrent saves/completion, stale processors, request replay, quota accounting, image sanitisation and cleanup failures. Interactive visual/history/focus and mobile behaviour remain owner-verifiable; no computer-use tests were performed.
 
+Follow-up checks for loading and deployment storage separation:
+
+- Navigate between planning tabs, open a details/edit drawer and apply an album filter. Check the route/drawer skeleton, navigation indicator and Applying state while data loads; the existing navigation should remain usable.
+- Shimmer polish: dashboard should resemble its cards, planning lists their table/mobile cards, Gallery its tile grid, and Add/Edit/Details their forms or content sections. Check that no large Opening/Please wait heading flashes. Test a narrow viewport and reduced-motion preference; skeleton animation should stop with reduced motion. Fast/prefetched routes may complete without displaying a fallback.
+- Open a photo on a slower connection. Check thumbnail/viewer loading text, then the image or a truthful failure state. Use Try again to refresh an unavailable Gallery read.
+- Where a database contains photos from two R2 configurations, photos belonging to the current configuration should load. Others should show Different photo storage, without exposing object keys or generating URLs into the current bucket. Moving an unavailable photo changes its album normally; it does not migrate its files.
+- Local uploads remain in the development bucket. Compare Production and local MongoDB settings privately before changing configuration. Do not repoint production to development storage as a workaround. Use separate development/production databases, or explicitly plan a controlled migration of existing photos. No migration has been performed.
+- In a wedding with no photo records, expect No wedding photos yet and no recovery entries. An empty bucket is not a read failure. If Vercel masks the database setting, use the server-only `shaadisorted.database.ready` runtime log after deploying the diagnostic; see the R2 troubleshooting notes.
+
 Before deploying gallery code, apply the reviewed `db:setup -- --apply` indexes to the intended deployment database. Production R2 credentials/CORS are already configured separately, but the deployed gallery has not been tested or deployed by this task. Basic admission limits are conservative app safeguards, not Cloudflare billing caps. Storage dashboards, advanced controls and scheduled cleanup remain deferred.

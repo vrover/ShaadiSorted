@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Types } from "mongoose";
@@ -53,7 +54,7 @@ export async function readWeddingSelection(token: string | undefined, cursor?: s
   });
 }
 
-export async function readWeddingContext(token: string | undefined, weddingId: string): Promise<{ user: UserDTO; wedding: WeddingDTO }> {
+export const readWeddingContext = cache(async function readWeddingContext(token: string | undefined, weddingId: string): Promise<{ user: UserDTO; wedding: WeddingDTO }> {
   const { inspectSession } = await import("../auth/service.ts");
   const session = await inspectSession(token);
   if (!session) throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Please sign in to continue.");
@@ -66,4 +67,4 @@ export async function readWeddingContext(token: string | undefined, weddingId: s
     if (!membership || !wedding) throw new ApiError(404, "RESOURCE_NOT_FOUND", "Wedding not found.");
     return { user: session.user, wedding: projectWeddingDetail(wedding, membership.role) };
   });
-}
+});

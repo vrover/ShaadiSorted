@@ -33,6 +33,20 @@ R2_SECRET_ACCESS_KEY=<matching secret>
 
 These are server-only settings; never use `NEXT_PUBLIC_*`. Preview deployments should not inherit production credentials by default. Any additional permitted app origin must be added explicitly to the appropriate CORS policy. The eventual adapter may need additional checksum headers; adjust CORS only to match headers actually sent.
 
+## Troubleshooting local photos on Production
+
+Each photo records the identity of the account/bucket where it was uploaded. The local app uses the development bucket, while Vercel Production uses the production bucket. If both environments share a MongoDB database, production can see development photo records but cannot safely resolve those files from its own bucket. The Gallery now reports this per photo without breaking other records; it never signs a development key into production storage.
+
+Privately compare local `.env.local` and Vercel Production `MONGODB_DB` and the cluster portion of `MONGODB_URI`. Keep credentials out of chat/logs. Separate development and production databases are the intended setup. Existing local photos require an explicitly planned migration or a new upload from Production to become production photos; changing a database record's storage identity alone cannot move the files. No photo migration or production configuration change was performed for the loading/error correction.
+
+If Vercel masks the stored variables, after deploying the connection diagnostic, open the project's runtime Logs and find `shaadisorted.database.ready` after an authenticated request opens a database connection. It reports only the actual database name, execution region and initial connection duration. It does not print the URI, hosts, credentials, session or photo data. The event appears once per newly opened server-instance connection, rather than on every request. No diagnostic API or browser-visible configuration endpoint is exposed.
+
+An empty gallery returns an empty successful page and the No wedding photos yet state, even without configured R2. Recovery is read from MongoDB; it does not inspect bucket contents. A READY record may still need temporary-original cleanup. An empty production bucket cannot itself explain recovery records or a failed gallery-list response. A list read validates database metadata and generates signed URLs locally; it does not make an R2 ListObjects request or establish provider connectivity.
+
+## Function region
+
+On 30 November 2026 the locally configured Atlas cluster reported AWS `AP_SOUTH_1` (Mumbai), while the deployed response header showed `bom1::iad1` routing/execution. The repository now specifies the single Mumbai region `bom1` in [vercel.json](../vercel.json) for the next deployment. This places functions near this Atlas cluster without adding another deployment region. It does not change the database, migrate records or activate a deployment. Confirm the runtime region after deployment and confirm that Production uses the intended cluster. See [Vercel function regions](https://vercel.com/docs/functions/configuring-functions/region) and [region identifiers](https://vercel.com/docs/regions).
+
 ## Cost and readiness boundary
 
 The owner directed proceeding with R2 configuration after the free allowance/overage distinction was explained. This does not create a zero-cost guarantee. Both buckets share the account's Standard free allowance: storage and Class A/B operations all matter. Cloudflare currently documents no R2 blocking spending cap. No budget alert or application quota was installed in this setup step; conservative admission/operation controls and cleanup must be implemented and verified with the gallery. Keep sufficient combined development/production headroom below the account allowance.

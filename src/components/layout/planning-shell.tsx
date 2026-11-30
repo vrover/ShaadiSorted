@@ -1,11 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useLinkStatus } from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useRef } from "react";
 import { BrandLogo } from "./brand-logo";
 import { LogoutButton } from "../../modules/auth/ui/logout-button";
 import styles from "./planning-shell.module.css";
+
+function NavigationHint() {
+  const { pending } = useLinkStatus();
+  return <span className={styles.navigationHint} role={pending ? "status" : undefined}>
+    {pending ? <><span className={styles.spinner} aria-hidden="true" /><span className={styles.srOnly}>Opening page…</span></> : <span aria-hidden="true">↗</span>}
+  </span>;
+}
 
 export function PlanningShell({ name, children }: { name: string; children: React.ReactNode }) {
   const { weddingId } = useParams<{ weddingId?: string }>();
@@ -17,8 +25,8 @@ export function PlanningShell({ name, children }: { name: string; children: Reac
   function navigation() {
     return <nav aria-label="Wedding navigation" className={styles.navigation}>
       <p className="eyebrow">Your workspace</p>
-      {links.map((link) => <div key={link.href}>{link.label === "Wedding details" && <p className={styles.group}>Settings</p>}<Link href={link.href} aria-current={pathname === link.href || (["Functions","Tasks","Vendors","Guests","Gallery"].includes(link.label) && pathname.startsWith(`${link.href}/`)) ? "page" : undefined} onClick={() => drawer.current?.close()}>{link.label}<span aria-hidden="true">↗</span></Link></div>)}
-      <Link className={styles.switchLink} href="/weddings" onClick={() => drawer.current?.close()}>Switch wedding <span aria-hidden="true">↗</span></Link>
+      {links.map((link) => <div key={link.href}>{link.label === "Wedding details" && <p className={styles.group}>Settings</p>}<Link href={link.href} aria-current={pathname === link.href || (["Functions","Tasks","Vendors","Guests","Gallery"].includes(link.label) && pathname.startsWith(`${link.href}/`)) ? "page" : undefined} onClick={() => drawer.current?.close()}>{link.label}<NavigationHint /></Link></div>)}
+      <Link className={styles.switchLink} href="/weddings" onClick={() => drawer.current?.close()}>Switch wedding <NavigationHint /></Link>
     </nav>;
   }
   return <>

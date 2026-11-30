@@ -16,7 +16,7 @@
     "lint": "eslint . --max-warnings=0",
     "db:check": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --conditions=react-server scripts/db-check.ts",
     "db:setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --conditions=react-server scripts/db-setup.ts",
-    "test": "node --conditions=react-server --test tests/http.test.ts tests/password.test.ts tests/wedding.test.ts",
+    "test": "node --conditions=react-server --test tests/http.test.ts tests/feature-indexes.test.ts tests/password.test.ts tests/wedding.test.ts",
     "test:integration": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --conditions=react-server --test --test-concurrency=1 tests/access.integration.test.ts tests/weddings.integration.test.ts tests/functions.test.ts tests/tasks.test.ts tests/vendors.test.ts tests/households.test.ts tests/gallery.test.ts"
   },
   "dependencies": {

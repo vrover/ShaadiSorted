@@ -14,6 +14,11 @@
 .group { margin-top: 2rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .navigation .switchLink { margin-top: 2rem; border-top: 1px solid var(--line); border-radius: 0; color: var(--gold-ink); }
 .note { margin: auto 1rem 0; padding-top: 4rem; color: var(--muted); font-family: var(--font-display); font-size: 1.25rem; }
+.navigationHint { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1.4rem; flex-shrink: 0; }
+.spinner { width: .85rem; height: .85rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn .8s linear infinite; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .main { min-width: 0; width: 100%; max-width: 76rem; padding: 2.5rem clamp(1.25rem, 3vw, 3rem) 4rem; }
 .unselected { max-width: 66rem; margin: auto; }
 .menu { display: none; }

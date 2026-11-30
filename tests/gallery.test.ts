@@ -52,6 +52,10 @@ test("Gallery: scoped albums, private uploads, concurrency, recovery and cleanup
   const f=(await createFunction(a.token,w.id,randomUUID(),functionInputSchema.parse({name:"Engagement",startsAt:"2027-02-16T12:00:00Z"}))).item;
   const foreign=(await createFunction(outsider.token,other.id,randomUUID(),functionInputSchema.parse({name:"Other",startsAt:"2027-02-16T12:00:00Z"}))).item;
   const input={title:"Engagement memories",functionId:f.id},key=randomUUID();let albumId="",photoId="",uploadId="";
+  // An empty gallery does not require R2 connectivity/configuration and is not an error.
+  storage.enabled=false;
+  try{assert.deepEqual(await g.listPhotos(a.token,w.id),{items:[],nextCursor:null});assert.deepEqual(await g.recovery(a.token,w.id),[]);}
+  finally{storage.enabled=true;}
   const jpeg=await sharp({create:{width:16,height:8,channels:3,background:"#56354a"}}).jpeg().withMetadata({orientation:6}).toBuffer();
   async function pending(album:string|null=albumId){const data={uploadId:randomUUID(),albumId:album,contentType:"image/jpeg",sizeBytes:jpeg.length};const grant=await g.initiate(a.token,w.id,data);storage.objects.set(`weddings/${w.id}/pending/${data.uploadId}`,jpeg);return {data,grant};}
   await suite.test("album creation replays once; tenant relationships and forged API fields are denied",async()=>{
@@ -82,6 +86,24 @@ test("Gallery: scoped albums, private uploads, concurrency, recovery and cleanup
    const stale=await pending(),gate={started:deferred(),resume:deferred()};storage.blockPut=gate;const first=g.complete(a.token,w.id,stale.data.uploadId);const rejected=assert.rejects(first,{code:"MEDIA_BUSY"});await Promise.race([gate.started.promise,first.then(()=>{throw Error("Expected write gate");},()=>{throw Error("Unexpected early failure");})]);
    instant=new Date(instant.getTime()+121000);try{const winner=await g.complete(a.token,w.id,stale.data.uploadId);assert.equal(winner.completed,true);}finally{gate.resume.release();}await rejected;
    const row=await db.collection("photos").findOne({_id:new Types.ObjectId(stale.grant.photoId)});assert.equal(row?.status,"READY");assert.equal(row?.attempts.length,2);assert.ok(row?.displayKey.includes(row?.publishedAttempt));advance();const cleaned=await g.cleanupPhoto(a.token,w.id,stale.grant.photoId);assert.equal(cleaned.completed,true);assert.ok(storage.objects.has(row!.displayKey));assert.equal(storage.objects.has(row!.attempts.find((x:{id:string})=>x.id!==row!.publishedAttempt).displayKey),false);
+  });
+  await suite.test("a different storage bucket does not break the gallery or sign foreign keys",async()=>{
+   const filter={_id:new Types.ObjectId(photoId),weddingId:weddings[0]},originalView=storage.viewUrl;
+   const row=await db.collection("photos").findOne(filter);assert.ok(row);
+   await db.collection("photos").updateOne(filter,{$set:{storageId:"different-configured-bucket"}});
+   let signedForeign=false;
+   storage.viewUrl=async(key,expires)=>{if(key.includes(photoId)){signedForeign=true;throw Error("Foreign key must not be signed");}return originalView.call(storage,key,expires);};
+   try{
+    const page=await g.listPhotos(a.token,w.id),unavailable=page.items.find(p=>p.id===photoId);
+    assert.equal(unavailable?.unavailableReason,"MEDIA_CONFIGURATION_CHANGED");assert.equal(unavailable?.displayUrl,null);assert.equal(unavailable?.thumbnailUrl,null);assert.equal(unavailable?.urlExpiresAt,null);
+    assert.ok(page.items.some(p=>p.id!==photoId&&p.displayUrl&&p.unavailableReason===null));
+    const detail=await g.readPhoto(a.token,w.id,photoId);assert.equal(detail.unavailableReason,"MEDIA_CONFIGURATION_CHANGED");
+    const moved=await g.movePhoto(a.token,w.id,photoId,{albumId:detail.albumId,expectedVersion:detail.version});
+    assert.equal(moved.unavailableReason,"MEDIA_CONFIGURATION_CHANGED");assert.equal(moved.version,detail.version+1);
+    assert.equal(signedForeign,false);assert.equal("storageId" in unavailable!,false);
+    await assert.rejects(()=>g.complete(a.token,w.id,uploadId),{code:"MEDIA_CONFIGURATION_CHANGED"});
+    await assert.rejects(()=>g.listPhotos(outsider.token,w.id),{status:404});
+   }finally{storage.viewUrl=originalView;await db.collection("photos").updateOne(filter,{$set:{storageId:row.storageId}});}
   });
   await suite.test("invalid bytes are never published; expired grants can finalise retained input",async()=>{
    const bad=await pending();storage.objects.set(`weddings/${w.id}/pending/${bad.data.uploadId}`,Buffer.alloc(jpeg.length));await assert.rejects(()=>g.complete(a.token,w.id,bad.data.uploadId),{code:"INVALID_IMAGE"});assert.equal((await g.uploadStatus(a.token,w.id,bad.data.uploadId)).canRetryCompletion,false);await assert.rejects(()=>g.readPhoto(a.token,w.id,bad.grant.photoId),{status:404});

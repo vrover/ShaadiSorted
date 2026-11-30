@@ -14,7 +14,6 @@ export default async function WeddingDashboardPage({ params }: { params: Promise
   const { weddingId } = await params;
   const context = await planningRead((token) => readWeddingContext(token, weddingId));
   if (!context) return <AccountUnavailable />;
-  const upcoming = await planningRead(token => upcomingFunctions(token, weddingId));
-  const tasks=await planningRead(token=>taskSummary(token,weddingId));
+  const [upcoming,tasks] = await Promise.all([planningRead(token => upcomingFunctions(token, weddingId)),planningRead(token=>taskSummary(token,weddingId))]);
   return <><WeddingDashboard wedding={context.wedding} /><TaskSummary weddingId={weddingId} data={tasks}/><section><h2>Upcoming functions</h2>{upcoming ? <><Link className="text-link" href={`/weddings/${weddingId}/notifications`}>Notifications · {upcoming.unreadCount} unread</Link>{upcoming.items.length ? upcoming.items.map(item => <article key={item.id}><h3><Link href={`/weddings/${weddingId}/functions/${item.id}`}>{item.name}</Link></h3><p>{new Intl.DateTimeFormat("en-IN", {timeZone:context.wedding.timezone,dateStyle:"medium",timeStyle:"short"}).format(new Date(item.startsAt))} · {item.venue.name || "Venue undecided"}</p></article>) : <p>No upcoming functions scheduled.</p>}</> : <p>Functions are temporarily unavailable. Refresh to try again.</p>}<Link className="text-link" href={`/weddings/${weddingId}/functions`}>View functions →</Link></section></>;
 }

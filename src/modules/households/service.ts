@@ -1,4 +1,5 @@
 import "server-only";
+import {requireFeatureIndexes} from "../../lib/db/feature-indexes.ts";
 import mongoose,{Types,type ClientSession,type mongo} from "mongoose";
 import {createHash} from "node:crypto";
 import {accessDatabase,databaseOperation,unavailable} from "../../lib/db/access.ts";
@@ -18,7 +19,7 @@ function fields(r:HouseholdRecord):HouseholdFields{return {displayName:r.display
 function normalized(data:HouseholdFields){return {...data,displayNameNormalized:data.displayName.toLowerCase(),emailNormalized:data.email?.toLowerCase()||null};}
 async function context(token:string|undefined,weddingId:string){
  const c=await readWeddingContext(token,weddingId),db=await accessDatabase();
- await databaseOperation(async()=>{for(const plan of householdsIndexPlan){const indexes=await db.collection(plan.collection).indexes();if(plan.collection==="householdCreations"&&indexes.some(i=>i.expireAfterSeconds!==undefined))throw unavailable();for(const expected of plan.indexes)if(!indexes.some(i=>JSON.stringify(i.key)===JSON.stringify(expected.key)&&JSON.stringify(i.partialFilterExpression)===JSON.stringify(expected.partialFilterExpression)&&(!expected.unique||i.unique)&&!i.sparse&&i.expireAfterSeconds===undefined))throw unavailable();}});
+ await databaseOperation(()=>requireFeatureIndexes(db,householdsIndexPlan,["householdCreations"]));
  return {...c,db,wid:oid(weddingId),uid:oid(c.user.id)};
 }
 type Context=Awaited<ReturnType<typeof context>>;

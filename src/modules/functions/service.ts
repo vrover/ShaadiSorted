@@ -1,7 +1,8 @@
 import "server-only";
+import {requireFeatureIndexes} from "../../lib/db/feature-indexes.ts";
 import { createHash } from "node:crypto";
 import mongoose, { Types, type ClientSession } from "mongoose";
-import { accessDatabase, databaseOperation, unavailable } from "../../lib/db/access.ts";
+import { accessDatabase, databaseOperation} from "../../lib/db/access.ts";
 import { ApiError } from "../../lib/http/errors.ts";
 import { readWeddingContext } from "../weddings/read-service.ts";
 import { creationKeySchema } from "../weddings/schemas.ts";
@@ -16,7 +17,7 @@ function stored(data: FunctionInput) { return {...data,startsAt:new Date(data.st
 function dto(input: Record | ReturnType<typeof normal>): FunctionDTO { const r={...input,startsAt:new Date(input.startsAt).toISOString(),endsAt:input.endsAt?new Date(input.endsAt).toISOString():null}; return { id: String(r._id), name:r.name, startsAt:r.startsAt, endsAt:r.endsAt, venue:r.venue, dressCode:r.dressCode, guestInstructions:r.guestInstructions, internalNotes:r.internalNotes, streamUrl:r.streamUrl, status:r.status, version:r.version }; }
 async function context(token: string | undefined, weddingId: string) {
   const c = await readWeddingContext(token, weddingId); const db = await accessDatabase();
-  await databaseOperation(async () => { for (const plan of functionsIndexPlan) { const indexes = await db.collection(plan.collection).indexes(); if(plan.collection==="functionCreations" && indexes.some(i=>i.expireAfterSeconds!==undefined))throw unavailable(); for (const expected of plan.indexes) if (!indexes.some(i => JSON.stringify(i.key) === JSON.stringify(expected.key) && (!expected.unique || i.unique) && !i.sparse && i.expireAfterSeconds === undefined)) throw unavailable(); } });
+  await databaseOperation(()=>requireFeatureIndexes(db,functionsIndexPlan,["functionCreations"]));
   return { ...c, db, wid: new Types.ObjectId(weddingId), uid: new Types.ObjectId(c.user.id) };
 }
 async function guard(c: Awaited<ReturnType<typeof context>>, session: ClientSession) {
